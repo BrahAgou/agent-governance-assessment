@@ -11,6 +11,7 @@ Thanks for helping the community govern agents better.
    - Explain in `Detail` what the assessor should confirm when the result needs judgment.
 3. Register it in the `$checks` table of `Public/Invoke-AgafAssessment.ps1`.
 4. Set `automated: true` in `controls.json` and the last field to `1` in the `RAW` catalog of `Assets/report-template.html`.
+   New controls also need a French title and evidence in the `FR` object of the template.
 5. Add any new Graph scope to `Connect-AgafAssessment` and the README permissions table.
 6. Run `Invoke-Pester ./tests` and open a pull request.
 

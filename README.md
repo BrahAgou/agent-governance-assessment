@@ -20,11 +20,13 @@ Guiding principle: **one identity per agent, one owner per agent, a risk score t
 
 ## What you get
 
-- **A PowerShell module** that reads your tenant (read-only) and checks 14 controls automatically.
+- **A PowerShell module** that reads your tenant (read-only) and checks 16 controls automatically.
 - **An interactive HTML report** with your results embedded:
   - Overview: overall score (the weakest source), maturity level, radar per pillar, pillar × source coverage matrix, and a "Where to focus next" list ranked by risk and effort.
-  - Controls: all 46 controls with filters (pillar, source, status, risk, level, automated or manual, GA or preview). Select a control to record results, owner and notes.
-  - Roadmap: four milestones (Visibility, Control, Adaptive, Optimized) on a timeline, with a meeting cadence and a **one-click meeting brief** in Markdown for your steering meetings.
+  - Controls: all 48 controls with filters (pillar, source, status, risk, level, automated or manual, GA or preview). Select a control to record results, owner and notes.
+  - Roadmap: four milestones (Visibility, Control, Adaptive, Optimized) on a timeline, the list of **what is left, ranked by priority** (risk, then milestone, then effort), a meeting cadence and a **one-click meeting brief** in Markdown.
+  - **Steering deck**: one click generates a PowerPoint (.pptx) with where you stand, what is left by priority, the timeline, the current milestone, and decisions and next steps.
+  - **English and French**: switch language from the top bar. The brief and the deck follow the selected language.
   - Gaps & prerequisites: pairs with no native control and their compensating controls.
   - Import & export: JSON and CSV.
 
@@ -51,13 +53,14 @@ Invoke-AgafAssessment
 
 ### Optional services
 
-Three checks need more than Microsoft Graph. Add the switches you need:
+Five checks need more than Microsoft Graph. Add the switches you need:
 
 ```powershell
 # AUD-01 unified audit log and DAT-01 DLP for Copilot need ExchangeOnlineManagement.
 Install-Module ExchangeOnlineManagement -Scope CurrentUser
 
-# DET-01 Entra diagnostic settings needs Az.Accounts.
+# DET-01 Entra diagnostic settings and NET-06 / CST-06 AI gateway need Az.Accounts
+# and the Reader role on the Azure subscriptions to scan.
 Install-Module Az.Accounts -Scope CurrentUser
 
 # Sign in to Graph, Exchange Online, Purview and Azure in one go.
@@ -67,7 +70,7 @@ Connect-AgafAssessment -IncludeExchange -IncludePurview -IncludeAzure
 ### Useful commands
 
 ```powershell
-# List the 46 controls and see which ones are automated.
+# List the 48 controls and see which ones are automated.
 Get-AgafControl | Format-Table Id, Pillar, Level, Automated, Title
 
 # Label the report for a subsidiary and keep manual results from a previous run.
@@ -90,6 +93,8 @@ The module only **reads**. It never changes configuration and sends nothing outs
 | IdentityRiskyServicePrincipal.Read.All | Risky agents (DET-02) |
 | NetworkAccess.Read.All | Global Secure Access profiles (NET-01) |
 
+With `-IncludeAzure`, the module also reads Azure Resource Manager with your Azure role (Reader is enough): Entra diagnostic settings (DET-01), API Management APIs and policies, Azure OpenAI and Foundry resources (NET-06, CST-06).
+
 ## Automated checks
 
 | Control | What is checked |
@@ -105,9 +110,11 @@ The module only **reads**. It never changes configuration and sends nothing outs
 | ACC-04 | Broad Microsoft Graph permissions on agent identities |
 | ACC-05 | User consent disabled and admin consent workflow enabled |
 | NET-01 | Global Secure Access internet profile |
+| NET-06 | AI gateway (Azure API Management) in front of model and MCP APIs; model resources still reachable directly (optional, Azure) |
 | DAT-01 | DLP policies for Copilot and agents (optional, Purview) |
 | DET-01 | Entra logs exported to a SIEM (optional, Azure) |
 | DET-02 | Agents at risk and triage delay |
+| CST-06 | Token limit policies on model APIs at the gateway (optional, Azure) |
 | AUD-01 | Unified audit log (optional, Exchange Online) |
 
 Results: **Passed**, **Partial**, **Failed**, **Investigate** (data found, human judgment needed) or **Not assessed**. The 32 manual controls are completed in the report.
@@ -123,6 +130,10 @@ Results: **Passed**, **Partial**, **Failed**, **Investigate** (data found, human
 ## Preview features
 
 Some controls depend on capabilities in public or private preview as of Microsoft Ignite 2026 (November 2026): Dynamic Agent Risk, MCP firewall, Agent ID for local agents, local agent governance, risk-based Conditional Access for agents, Agent 365 Cost Management, Action Center. They carry a **PREVIEW** tag in the report. Graph endpoints for agents evolve quickly: if a check returns *Investigate* with an API error, please open an issue.
+
+## Priority order
+
+What is left is ranked by a priority score: risk weighs most (High 30, Medium 20, Low 10), then earlier milestones (+3 per level below 5), then lower effort, then failed before partial or not assessed. The same order drives the report, the brief, the CSV export and the deck.
 
 ## Repository layout
 

@@ -6,9 +6,9 @@ BeforeAll {
 }
 
 Describe 'Catalog' {
-    It 'has 46 controls with unique IDs' {
-        $catalog.Count | Should -Be 46
-        ($catalog.id | Sort-Object -Unique).Count | Should -Be 46
+    It 'has 48 controls with unique IDs' {
+        $catalog.Count | Should -Be 48
+        ($catalog.id | Sort-Object -Unique).Count | Should -Be 48
     }
     It 'uses known pillars, levels and sources' {
         $catalog.pillar | Sort-Object -Unique | Should -Be @('Access', 'Cost', 'Data', 'Detection', 'Guardrails', 'Identity', 'Inventory', 'Network')
@@ -20,6 +20,7 @@ Describe 'Catalog' {
 Describe 'Report template' {
     It 'contains the data placeholder' { $template | Should -Match '__AGAF_DATA__' }
     It 'lists every catalog control' { foreach ($c in $catalog) { $template | Should -Match ([regex]::Escape("['$($c.id)'")) } }
+    It 'has a French translation for every control' { foreach ($c in $catalog) { $template | Should -Match ([regex]::Escape("'$($c.id)':[")) } }
 }
 
 Describe 'Module' {

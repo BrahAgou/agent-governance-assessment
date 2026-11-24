@@ -7,7 +7,8 @@ function Connect-AgafAssessment {
         Optional switches add services needed by some checks:
           -IncludeExchange : AUD-01 (unified audit log), needs ExchangeOnlineManagement
           -IncludePurview  : DAT-01 (DLP for Copilot), needs ExchangeOnlineManagement
-          -IncludeAzure    : DET-01 (Entra diagnostic settings), needs Az.Accounts
+          -IncludeAzure    : DET-01 (Entra diagnostic settings), NET-06 and CST-06 (AI gateway), needs Az.Accounts
+                           and the Reader role on the subscriptions to scan
     .EXAMPLE
         Connect-AgafAssessment
     .EXAMPLE

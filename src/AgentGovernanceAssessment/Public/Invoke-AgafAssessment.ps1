@@ -1,7 +1,7 @@
 function Get-AgafControl {
     <#
     .SYNOPSIS
-        Lists the 46 AGAF controls, with their pillar, level, sources and whether they are automated.
+        Lists the 48 AGAF controls, with their pillar, level, sources and whether they are automated.
     .EXAMPLE
         Get-AgafControl | Where-Object Automated | Format-Table Id, Pillar, Level, Title
     #>
@@ -55,8 +55,8 @@ function Invoke-AgafAssessment {
     $checks = [ordered]@{
         'INV-06' = 'Test-AgafINV06'; 'IDN-01' = 'Test-AgafIDN01'; 'IDN-03' = 'Test-AgafIDN03'; 'IDN-04' = 'Test-AgafIDN04'
         'IDN-05' = 'Test-AgafIDN05'; 'ACC-01' = 'Test-AgafACC01'; 'ACC-02' = 'Test-AgafACC02'; 'ACC-03' = 'Test-AgafACC03'
-        'ACC-04' = 'Test-AgafACC04'; 'ACC-05' = 'Test-AgafACC05'; 'NET-01' = 'Test-AgafNET01'; 'DAT-01' = 'Test-AgafDAT01'
-        'DET-01' = 'Test-AgafDET01'; 'DET-02' = 'Test-AgafDET02'; 'AUD-01' = 'Test-AgafAUD01'
+        'ACC-04' = 'Test-AgafACC04'; 'ACC-05' = 'Test-AgafACC05'; 'NET-01' = 'Test-AgafNET01'; 'NET-06' = 'Test-AgafNET06'; 'DAT-01' = 'Test-AgafDAT01'
+        'DET-01' = 'Test-AgafDET01'; 'DET-02' = 'Test-AgafDET02'; 'CST-06' = 'Test-AgafCST06'; 'AUD-01' = 'Test-AgafAUD01'
     }
 
     # Tenant details

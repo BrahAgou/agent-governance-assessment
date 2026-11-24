@@ -469,6 +469,22 @@
       "automated": false
     },
     {
+      "id": "NET-06",
+      "pillar": "Network",
+      "level": 2,
+      "sources": [
+        "S2",
+        "S3"
+      ],
+      "title": "Model and MCP traffic goes through an AI gateway (Azure API Management, Foundry AI Gateway, LiteLLM); model endpoints are not called directly",
+      "evidence": "Gateway APIs list; model resources with public access off or local keys disabled",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": true
+    },
+    {
       "id": "DAT-01",
       "pillar": "Data",
       "level": 2,
@@ -740,6 +756,22 @@
       "userImpact": "Low",
       "effort": "Medium",
       "automated": false
+    },
+    {
+      "id": "CST-06",
+      "pillar": "Cost",
+      "level": 2,
+      "sources": [
+        "S2",
+        "S3"
+      ],
+      "title": "Token quotas per agent or team are enforced at the AI gateway",
+      "evidence": "Token limit policies per API; quota alerts",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": true
     }
   ]
 }
