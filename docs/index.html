@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Governance Assessment</title>
+<style>
+/* Layout idea: assessment report in the Zero Trust Assessment style. App bar, left navigation (Overview, Controls, Roadmap, Gaps, About), Fluent-like cards, tables with status pills and a detail flyout. Light and dark themes. */
+:root{
+  --bg:#f5f5f5; --surface:#ffffff; --surface-2:#fafafa; --stroke:#e0e0e0; --stroke-2:#d1d1d1;
+  --text:#242424; --text-2:#616161; --text-3:#8a8a8a;
+  --brand:#0f6cbd; --brand-hover:#115ea3; --brand-bg:#ebf3fc; --appbar:#1b1a19; --appbar-text:#ffffff;
+  --pass:#107c10; --pass-bg:#dff6dd; --fail:#c50f1f; --fail-bg:#fde7e9; --inv:#8a5300; --inv-bg:#fff4ce;
+  --part:#8a3707; --part-bg:#fdebd8; --na:#616161; --na-bg:#f0f0f0; --todo:#8a8a8a; --todo-bg:#f5f5f5;
+  --s1:#7b4fd6; --s2:#0f7bbf; --s3:#b07800; --s4:#c2378a;
+  --heat-0:#d13438; --heat-1:#e8a33d; --heat-2:#4fa34f;
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SFMono-Regular",ui-monospace,monospace;
+  --shadow:0 1px 2px rgba(0,0,0,.08),0 0 2px rgba(0,0,0,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --bg:#1a1a1a; --surface:#262626; --surface-2:#2c2c2c; --stroke:#3a3a3a; --stroke-2:#4a4a4a;
+  --text:#f2f2f2; --text-2:#c2c2c2; --text-3:#8f8f8f;
+  --brand:#479ef5; --brand-hover:#62abf5; --brand-bg:#082338; --appbar:#0d0d0d;
+  --pass:#54b054; --pass-bg:#0e2e0e; --fail:#f1707b; --fail-bg:#3b1013; --inv:#f2c661; --inv-bg:#3a2d05;
+  --part:#f4a266; --part-bg:#3a1e08; --na:#adadad; --na-bg:#333; --todo:#8f8f8f; --todo-bg:#2c2c2c;
+  --s1:#a98af0; --s2:#4fb2ea; --s3:#e8b339; --s4:#ef7cc0;
+  --shadow:0 1px 2px rgba(0,0,0,.5); color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#1a1a1a; --surface:#262626; --surface-2:#2c2c2c; --stroke:#3a3a3a; --stroke-2:#4a4a4a;
+  --text:#f2f2f2; --text-2:#c2c2c2; --text-3:#8f8f8f;
+  --brand:#479ef5; --brand-hover:#62abf5; --brand-bg:#082338; --appbar:#0d0d0d;
+  --pass:#54b054; --pass-bg:#0e2e0e; --fail:#f1707b; --fail-bg:#3b1013; --inv:#f2c661; --inv-bg:#3a2d05;
+  --part:#f4a266; --part-bg:#3a1e08; --na:#adadad; --na-bg:#333; --todo:#8f8f8f; --todo-bg:#2c2c2c;
+  --s1:#a98af0; --s2:#4fb2ea; --s3:#e8b339; --s4:#ef7cc0;
+  --shadow:0 1px 2px rgba(0,0,0,.5); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.45 var(--font)}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+a{color:var(--brand)}
+
+/* App bar */
+.appbar{height:48px;background:var(--appbar);color:var(--appbar-text);display:flex;align-items:center;gap:12px;padding:0 16px;position:sticky;top:0;z-index:20}
+.appbar .logo{width:22px;height:22px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.appbar .logo i{display:block;border-radius:2px}
+.appbar .name{font-weight:600;font-size:15px;white-space:nowrap}
+.appbar .ed{font-size:12px;opacity:.7;white-space:nowrap}
+.appbar .sp{flex:1}
+.appbar .tenant{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
+.iconbtn{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:4px;height:30px;padding:0 10px;cursor:pointer;font-size:13px}
+.iconbtn:hover{background:rgba(255,255,255,.1)}
+
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100% - 48px)}
+nav.side{background:var(--surface);border-right:1px solid var(--stroke);padding:12px 8px;display:flex;flex-direction:column;gap:2px;position:sticky;top:48px;height:calc(100vh - 48px)}
+nav.side a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;color:var(--text);text-decoration:none;font-weight:500}
+nav.side a:hover{background:var(--surface-2)}
+nav.side a[aria-current="page"]{background:var(--brand-bg);color:var(--brand);position:relative}
+nav.side a[aria-current="page"]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--brand)}
+nav.side .grp{font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;padding:14px 12px 4px;font-weight:600}
+nav.side svg{width:16px;height:16px;flex:none}
+main{padding:24px 28px 64px;min-width:0}
+.view{display:none;flex-direction:column;gap:20px;max-width:1280px}
+.view.on{display:flex}
+.ph h1{font-size:24px}
+.ph p{margin:4px 0 0;color:var(--text-2);max-width:80ch}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px;border-radius:6px;background:var(--inv-bg);color:var(--text);border:1px solid color-mix(in srgb,var(--inv) 35%,transparent);font-size:13px}
+.banner[hidden]{display:none}
+
+.card{background:var(--surface);border:1px solid var(--stroke);border-radius:8px;box-shadow:var(--shadow);padding:16px}
+.card h2{font-size:16px;margin-bottom:2px}
+.card .sub{color:var(--text-2);font-size:13px;margin:0 0 12px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:1.3fr repeat(4,1fr)}
+.kpi .lbl{color:var(--text-2);font-size:13px;font-weight:600}
+.kpi .v{font-family:var(--font-display);font-size:32px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:6px}
+.kpi .v small{font-size:15px;color:var(--text-2);font-weight:400}
+.kpi .foot{font-size:12px;color:var(--text-2);margin-top:6px}
+.lvlbar{display:flex;gap:3px;margin-top:8px}
+.lvlbar i{flex:1;height:6px;border-radius:3px;background:var(--stroke)}
+.lvlbar i.on{background:var(--brand)}
+.sources{grid-template-columns:repeat(4,1fr)}
+.src{border-top:3px solid var(--c);cursor:pointer}
+.src.off{opacity:.5}
+.src .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.src .n{font-weight:600}
+.src .w{color:var(--text-2);font-size:12px}
+.src .v{font-family:var(--font-display);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+.meter{height:6px;background:var(--stroke);border-radius:3px;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--c,var(--brand))}
+.src label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--text-2);margin-top:8px;cursor:pointer}
+.two{grid-template-columns:minmax(300px,400px) 1fr}
+
+/* status pills */
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-pass{background:var(--pass-bg);color:var(--pass)} .st-fail{background:var(--fail-bg);color:var(--fail)}
+.st-investigate{background:var(--inv-bg);color:var(--inv)} .st-partial{background:var(--part-bg);color:var(--part)}
+.st-na{background:var(--na-bg);color:var(--na)} .st-todo{background:var(--todo-bg);color:var(--todo);border:1px dashed var(--stroke-2)}
+.risk{font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.risk i{display:inline-flex;gap:2px}
+.risk i b{width:4px;height:12px;border-radius:1px;background:var(--stroke-2)}
+.risk.High i b{background:var(--fail)} .risk.Medium i b:nth-child(-n+2){background:var(--inv)} .risk.Low i b:first-child{background:var(--pass)}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:0 6px;border:1px solid var(--stroke-2);color:var(--text-2);white-space:nowrap}
+.tag.prev{border-color:color-mix(in srgb,var(--inv) 50%,transparent);color:var(--inv);background:var(--inv-bg)}
+.tag.auto{border-color:color-mix(in srgb,var(--brand) 50%,transparent);color:var(--brand);background:var(--brand-bg)}
+.dots{display:inline-flex;gap:3px}
+.dot{width:22px;height:18px;border-radius:3px;font-size:9.5px;font-weight:700;display:grid;place-items:center;border-bottom:2px solid var(--c)}
+.dot.hide{visibility:hidden}
+
+/* radar + heat */
+#radar{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--text-2)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+table.heat{border-collapse:separate;border-spacing:3px;min-width:540px;font-size:13px}
+.heat th{font-weight:600;color:var(--text-2);text-align:left;padding:4px 6px;white-space:nowrap}
+.heat th.col{text-align:center;border-bottom:2px solid var(--c)}
+.heat td{border-radius:4px;text-align:center;padding:8px 4px;font-variant-numeric:tabular-nums;font-weight:600;cursor:pointer;color:#fff;border:1px solid transparent}
+.heat td:hover{border-color:var(--text)}
+.heat td.empty{background:var(--surface-2);color:var(--text-3);font-weight:400}
+.heat td.gap{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.14) 0 5px,transparent 5px 10px)}
+.heat td small{display:block;font-size:9.5px;letter-spacing:.05em}
+
+/* tables */
+.tbl{font-size:13.5px}
+.tbl th{text-align:left;color:var(--text-2);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--stroke-2);white-space:nowrap;background:var(--surface)}
+.tbl th button{all:unset;cursor:pointer}
+.tbl th button:focus-visible{outline:2px solid var(--brand)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--stroke);vertical-align:middle}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:var(--surface-2)}
+.tbl .t{font-weight:500}
+.tbl .id{font-family:var(--mono);font-size:12px;color:var(--text-2)}
+.tbl .meta{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 260px;min-width:200px;height:32px;border:1px solid var(--stroke-2);border-bottom-color:var(--text-2);border-radius:4px;background:var(--surface);padding:0 10px}
+.sel{height:32px;border:1px solid var(--stroke-2);border-radius:4px;background:var(--surface);padding:0 8px;min-width:120px}
+.btn{height:32px;border:1px solid var(--stroke-2);border-radius:4px;background:var(--surface);padding:0 12px;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-hover)}
+.btn.link{border:none;background:none;color:var(--brand);padding:0 4px}
+.count{color:var(--text-2);font-size:13px;margin-left:auto}
+.empty-st{padding:28px;text-align:center;color:var(--text-2)}
+
+/* flyout */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:none}
+.scrim.on{display:block}
+aside.fly{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--surface);z-index:31;box-shadow:-8px 0 24px rgba(0,0,0,.2);transform:translateX(100%);transition:transform .18s ease;display:flex;flex-direction:column}
+aside.fly.on{transform:none}
+.fly header{padding:16px 20px;border-bottom:1px solid var(--stroke);display:flex;gap:12px;align-items:flex-start}
+.fly header h2{font-size:18px}
+.fly .body{padding:16px 20px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.fly h3{font-size:13px;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.facts div{background:var(--surface-2);border:1px solid var(--stroke);border-radius:6px;padding:8px}
+.facts b{display:block;font-size:11px;color:var(--text-2);font-weight:600}
+.segrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.segrow .s{width:150px;display:flex;gap:6px;align-items:center;font-size:13px}
+.segrow .s i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.seg{display:inline-flex;border:1px solid var(--stroke-2);border-radius:4px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:none;border-right:1px solid var(--stroke-2);background:var(--surface);padding:4px 8px;font-size:12px;cursor:pointer}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{font-weight:700}
+.seg button[aria-pressed="true"].pass{background:var(--pass-bg);color:var(--pass)}
+.seg button[aria-pressed="true"].partial{background:var(--part-bg);color:var(--part)}
+.seg button[aria-pressed="true"].fail{background:var(--fail-bg);color:var(--fail)}
+.seg button[aria-pressed="true"].investigate{background:var(--inv-bg);color:var(--inv)}
+.seg button[aria-pressed="true"].na{background:var(--na-bg);color:var(--na)}
+.autobox{border:1px solid color-mix(in srgb,var(--brand) 40%,transparent);background:var(--brand-bg);border-radius:6px;padding:10px 12px;font-size:13px}
+.autobox pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;margin:6px 0 0;max-height:200px;overflow:auto}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;font-weight:600;color:var(--text-2)}
+.field input,.field textarea{border:1px solid var(--stroke-2);border-radius:4px;background:var(--surface);padding:6px 8px}
+.field textarea{min-height:80px;resize:vertical}
+
+/* roadmap */
+.tl{position:relative;height:150px;margin:8px 8px 0}
+.tl .track{position:absolute;left:0;right:0;top:70px;height:6px;border-radius:3px;background:var(--stroke)}
+.tl .done{position:absolute;left:0;top:70px;height:6px;border-radius:3px;background:var(--brand)}
+.tl .ms{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:130px;text-align:center}
+.tl .ms .lab{font-size:12px;font-weight:600;line-height:1.2}
+.tl .ms .d{font-size:11px;color:var(--text-2)}
+.tl .ms .gem{width:18px;height:18px;transform:rotate(45deg);border:2px solid var(--surface);box-shadow:0 0 0 2px var(--c);background:var(--c);margin-top:4px}
+.tl .ms .pc{font-size:12px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.tl .today{position:absolute;top:52px;height:42px;width:2px;background:var(--fail)}
+.tl .today span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--fail);white-space:nowrap}
+.tl .mtg{position:absolute;top:84px;width:2px;height:8px;background:var(--text-3)}
+.tl .edge{position:absolute;top:100px;font-size:11px;color:var(--text-3)}
+.mscards{grid-template-columns:repeat(2,1fr)}
+.mscard{border-left:4px solid var(--c)}
+.mscard .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.mscard .hd h2{font-size:16px}
+.mscard .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:10px 0}
+.mscard ul{margin:6px 0 0;padding-left:18px}
+.mscard li{margin:3px 0}
+.mscard li button{all:unset;cursor:pointer;color:var(--brand)}
+.mscard li button:focus-visible{outline:2px solid var(--brand)}
+.state{font-size:12px;font-weight:700}
+.settings{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+
+.gapitem{border-left:3px solid var(--c);padding:6px 0 6px 12px;margin-bottom:12px}
+.gapitem p{margin:2px 0 0;color:var(--text-2);font-size:13px}
+.xitem{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--stroke)}
+.xitem:last-child{border-bottom:none}
+.xitem input{margin-top:3px;width:16px;height:16px;accent-color:var(--brand)}
+.xitem small{display:block;color:var(--text-2)}
+.prose{max-width:80ch}
+.prose code,.prose pre{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border:1px solid var(--stroke);border-radius:4px}
+.prose code{padding:0 4px}
+.prose pre{padding:10px 12px;overflow-x:auto}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.modal .box{background:var(--surface);border-radius:8px;padding:20px;width:min(680px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.modal textarea{min-height:260px;font-family:var(--mono);font-size:12px;border:1px solid var(--stroke-2);border-radius:4px;background:var(--surface-2);padding:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:8px 16px;border-radius:6px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
+
+@media (max-width:1100px){ .kpis{grid-template-columns:repeat(3,1fr)} .kpis .kpi:first-child{grid-column:1/-1} .sources{grid-template-columns:repeat(2,1fr)} .two,.mscards{grid-template-columns:1fr} }
+@media (max-width:760px){
+  .shell{grid-template-columns:1fr}
+  nav.side{position:sticky;top:48px;height:auto;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--stroke);padding:6px;z-index:10}
+  nav.side .grp{display:none}
+  nav.side a{white-space:nowrap;padding:6px 10px}
+  nav.side a[aria-current="page"]::before{display:none}
+  main{padding:16px 16px 48px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .appbar .ed,.appbar .tenant{display:none}
+  .hide-sm{display:none}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .segrow .s{width:100%}
+  .tl .ms{width:84px}
+  .tl .ms .lab{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<script id="agaf-data" type="application/json">__AGAF_DATA__</script>
+
+<header class="appbar">
+  <span class="logo" aria-hidden="true"><i style="background:#a98af0"></i><i style="background:#4fb2ea"></i><i style="background:#e8b339"></i><i style="background:#ef7cc0"></i></span>
+  <span class="name">Agent Governance Assessment</span>
+  <span class="ed">Community edition</span>
+  <span class="sp"></span>
+  <span class="tenant" id="tenantLbl"></span>
+  <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch theme">Theme</button>
+</header>
+
+<div class="shell">
+<nav class="side" aria-label="Report sections">
+  <div class="grp">Report</div>
+  <a href="#overview" data-v="overview"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v3H9zM9 7h5v7H9zM2 9h5v5H2z"/></svg>Overview</a>
+  <a href="#controls" data-v="controls"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 3h2v2H2zm4 0h8v2H6zM2 7h2v2H2zm4 0h8v2H6zm-4 4h2v2H2zm4 0h8v2H6z"/></svg>Controls</a>
+  <a href="#roadmap" data-v="roadmap"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 7.25h14v1.5H1z"/><path d="M4 4.5 6.5 8 4 11.5 1.5 8zM12 4.5 14.5 8 12 11.5 9.5 8z"/></svg>Roadmap</a>
+  <a href="#gaps" data-v="gaps"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1 15 14H1zm-.75 5v4h1.5V6zm0 5v1.5h1.5V11z"/></svg>Gaps &amp; prerequisites</a>
+  <div class="grp">Assessment</div>
+  <a href="#data" data-v="data"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.25 1h1.5v8.2l2.7-2.7 1.06 1.06L8 12.06 3.49 7.56 4.55 6.5l2.7 2.7zM2 13.5h12V15H2z"/></svg>Import &amp; export</a>
+  <a href="#about" data-v="about"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 3h1.5v1.5h-1.5zm0 3h1.5v5h-1.5z"/></svg>About</a>
+</nav>
+
+<main>
+<div class="banner" id="banner" hidden>
+  <span id="bannerText"></span>
+  <span><button class="btn" id="bannerBlank" type="button">Start a blank assessment</button></span>
+</div>
+
+<!-- OVERVIEW -->
+<section class="view" id="v-overview">
+  <div class="ph"><h1>Overview</h1><p>How well agents are governed across every source: Copilot Studio, Microsoft Foundry, third-party platforms and local agents. The overall score is the score of the weakest source.</p></div>
+  <div class="grid kpis" id="kpis"></div>
+  <div class="grid sources" id="srcCards"></div>
+  <div class="grid two">
+    <div class="card"><h2>Posture by pillar</h2><p class="sub">Pillar score per source, 0 to 100.</p>
+      <svg id="radar" viewBox="0 0 380 350" role="img" aria-label="Radar chart of pillar scores per source"></svg>
+      <div class="legend" id="radarLegend"></div></div>
+    <div class="card"><h2>Coverage matrix</h2><p class="sub">Pillar × source. Hatched cells have no native capability (gap). Select a cell to see its controls.</p>
+      <div class="scroll"><table class="heat" id="heat"></table></div>
+      <div class="legend" style="margin-top:10px"><span><i style="--c:var(--heat-2)"></i>80 to 100</span><span><i style="--c:var(--heat-1)"></i>50 to 79</span><span><i style="--c:var(--heat-0)"></i>0 to 49</span><span><i style="--c:var(--surface-2);border:1px solid var(--stroke-2)"></i>Not assessed</span></div></div>
+  </div>
+  <div class="card">
+    <h2>Where to focus next</h2>
+    <p class="sub">Failed or partial controls, highest risk first, then lowest effort. Quick wins are high-risk controls with low effort.</p>
+    <div class="scroll"><table class="tbl" id="focus"></table></div>
+  </div>
+</section>
+
+<!-- CONTROLS -->
+<section class="view" id="v-controls">
+  <div class="ph"><h1>Controls</h1><p>46 controls across 8 pillars. Automated controls were checked by the PowerShell module; the others need evidence from the assessor. Select a control to record results.</p></div>
+  <div class="card" style="padding:12px">
+    <div class="toolbar">
+      <input class="search" id="q" type="search" placeholder="Search controls, IDs or evidence" aria-label="Search controls">
+      <select class="sel" id="fPillar" aria-label="Pillar"></select>
+      <select class="sel" id="fSource" aria-label="Source"></select>
+      <select class="sel" id="fStatus" aria-label="Status"></select>
+      <select class="sel" id="fRisk" aria-label="Risk"></select>
+      <select class="sel" id="fLevel" aria-label="Maturity level"></select>
+      <select class="sel" id="fType" aria-label="Check type"></select>
+      <select class="sel" id="fRelease" aria-label="Release"></select>
+      <button class="btn link" id="clear" type="button">Clear filters</button>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+  <div class="card" style="padding:0"><div class="scroll"><table class="tbl" id="ctl"></table></div></div>
+</section>
+
+<!-- ROADMAP -->
+<section class="view" id="v-roadmap">
+  <div class="ph"><h1>Roadmap</h1><p>Four milestones, one per maturity level. Each milestone lists the controls still open, so a steering meeting can start from the brief.</p></div>
+  <div class="card">
+    <div class="settings">
+      <div class="field"><label for="rmStart">Program start</label><input type="date" id="rmStart"></div>
+      <div class="field"><label for="rmCad">Meeting cadence</label><select class="sel" id="rmCad"><option value="7">Weekly</option><option value="14">Every 2 weeks</option><option value="30">Monthly</option><option value="0">None</option></select></div>
+      <div class="field"><label>Next meeting</label><div id="nextMtg" style="height:32px;display:flex;align-items:center;font-weight:600"></div></div>
+      <span class="sp" style="flex:1"></span>
+      <button class="btn primary" id="briefNext" type="button">Copy brief for next meeting</button>
+    </div>
+    <div class="tl" id="tl" aria-label="Timeline of milestones"></div>
+  </div>
+  <div class="grid mscards" id="msCards"></div>
+</section>
+
+<!-- GAPS -->
+<section class="view" id="v-gaps">
+  <div class="ph"><h1>Gaps &amp; prerequisites</h1><p>Gaps are pillar and source pairs with no native control. Prerequisites are cross-cutting checks: a missing one caps the maturity level.</p></div>
+  <div class="grid two" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h2>Gaps and compensating controls</h2><p class="sub">Accept the residual risk or apply the compensating control.</p><div id="gapList"></div></div>
+    <div class="card"><h2>Cross-cutting prerequisites</h2><p class="sub">Agent 365 control plane, Dynamic Agent Risk and Audit.</p><div id="xList"></div></div>
+  </div>
+</section>
+
+<!-- DATA -->
+<section class="view" id="v-data">
+  <div class="ph"><h1>Import &amp; export</h1><p>Results are saved in this browser only. Export them to keep a copy, share with a colleague or compare subsidiaries.</p></div>
+  <div class="grid two" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h2>Load results</h2><p class="sub">Open the JSON file written by <code>Invoke-AgafAssessment</code>, or a file exported from this page.</p>
+      <div class="toolbar"><input type="file" id="file" accept=".json,application/json" aria-label="Results file"><button class="btn" id="pasteBtn" type="button">Paste JSON</button></div></div>
+    <div class="card"><h2>Export</h2><p class="sub">Download where your browser allows it; copy works everywhere.</p>
+      <div class="toolbar"><button class="btn" id="dlJson" type="button">Download JSON</button><button class="btn" id="cpJson" type="button">Copy JSON</button><button class="btn" id="dlCsv" type="button">Download CSV</button><button class="btn" id="cpCsv" type="button">Copy CSV</button></div></div>
+    <div class="card"><h2>Assessment details</h2>
+      <div class="settings"><div class="field" style="flex:1"><label for="orgIn">Organization or subsidiary</label><input id="orgIn" type="text" placeholder="Contoso France"></div></div>
+      <p class="sub" id="metaTxt" style="margin-top:10px"></p></div>
+    <div class="card"><h2>Reset</h2><p class="sub">Start a new assessment with no results. Export first if you want to keep the current one.</p>
+      <div class="toolbar"><button class="btn" id="blankBtn" type="button">Start blank</button><button class="btn" id="sampleBtn" type="button">Load sample data</button></div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="view" id="v-about">
+  <div class="ph"><h1>About</h1></div>
+  <div class="card prose">
+    <h2>Agent Governance Assessment Framework (AGAF)</h2>
+    <p>AGAF scores how well an organization governs AI agents, whatever platform built them. Guiding principle: one identity per agent, one owner per agent, a risk score that drives access.</p>
+    <h3 style="margin-top:14px">Run it on your tenant</h3>
+<pre>Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
+git clone https://github.com/BrahAgou/agent-governance-assessment
+Import-Module ./agent-governance-assessment/src/AgentGovernanceAssessment
+Connect-AgafAssessment
+Invoke-AgafAssessment</pre>
+    <p>The module only reads configuration. It writes a JSON file and this report, with your results embedded, to a local folder. Nothing is sent anywhere else.</p>
+    <h3 style="margin-top:14px">Scoring</h3>
+    <p>Passed = 1 point, Partial = 0.5, Failed = 0. Investigate, N/A and Not assessed are excluded. Pillar score = points / possible × 100. Source score = average of its pillar scores. Overall score = the lowest source score. A maturity level is reached when every control of that level and below passes.</p>
+    <h3 style="margin-top:14px">Preview features</h3>
+    <p>Controls tagged <span class="tag prev">PREVIEW</span> depend on capabilities in public or private preview as of Microsoft Ignite 2026 (November 2026). Re-check their status at each assessment.</p>
+    <p style="color:var(--text-2)">Community project. Not affiliated with or endorsed by Microsoft. Product names are trademarks of their owners.</p>
+  </div>
+  <footer class="f" id="footer"></footer>
+</section>
+</main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="fly" id="fly" aria-hidden="true" role="dialog" aria-labelledby="flyTitle"></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="box"><h2 id="mTitle"></h2><p class="sub" id="mNote" style="margin:0"></p><textarea id="mText" aria-label="Content"></textarea>
+  <div class="toolbar" style="justify-content:flex-end"><button class="btn" id="mClose" type="button">Close</button><button class="btn primary" id="mOk" type="button">Load</button></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ================= Catalog ================= */
+const VERSION='1.0.0';
+const SOURCES=[
+ {id:'S1',name:'Copilot Studio',who:'Business teams',c:'var(--s1)',hex:'#7b4fd6'},
+ {id:'S2',name:'Microsoft Foundry',who:'Developers',c:'var(--s2)',hex:'#0f7bbf'},
+ {id:'S3',name:'Third party & clouds',who:'AWS, GCP, SaaS',c:'var(--s3)',hex:'#b07800'},
+ {id:'S4',name:'Local agents',who:'Shadow AI',c:'var(--s4)',hex:'#c2378a'}];
+const PILLARS=[
+ {id:'inv',name:'Inventory'},{id:'idn',name:'Identity'},{id:'acc',name:'Access'},{id:'grd',name:'Guardrails'},
+ {id:'net',name:'Network'},{id:'dat',name:'Data'},{id:'det',name:'Detection'},{id:'cst',name:'Cost'}];
+const ALL='S1 S2 S3 S4', MS='S1 S2 S3';
+/* id, pillar, level, sources, control, evidence, preview, risk, user impact, effort, automated */
+const RAW=[
+['INV-01','inv',1,ALL,'All agents are listed in one registry (Agent 365 registry)','Registry export; count matches each platform\'s own count','','High','Low','Medium',0],
+['INV-02','inv',2,'S3','Third-party platforms (Bedrock, Vertex, Databricks, Salesforce) are connected to the registry','List of connected platforms; last sync date','','Medium','Low','Medium',0],
+['INV-03','inv',1,'S4','Local agents and MCP servers on endpoints are discovered by Defender','Defender local agents inventory; device coverage %','','High','Low','Low',0],
+['INV-04','inv',2,ALL,'Each agent has owner, sponsor, purpose, data classification and criticality','% of agents with complete metadata','','Medium','Low','Medium',0],
+['INV-05','inv',3,MS,'New agents need approval before they are published or shared','Approval workflow config; sample of approved requests','','Medium','Medium','Medium',0],
+['INV-06','inv',4,ALL,'Orphaned and inactive agents (no use for 90 days) are flagged and retired automatically','Lifecycle rule; decommission log','Action Center, private preview expected December 2026','Medium','Low','Medium',1],
+['IDN-01','idn',2,MS,'Each agent has its own Entra Agent ID; no shared service accounts','Agent identities vs registry count','','High','Low','Medium',1],
+['IDN-02','idn',2,'S1','Copilot Studio agents are migrated to Agent ID','Migration status per environment','','Medium','Low','Medium',0],
+['IDN-03','idn',3,'S2 S3','Agents are created from agent identity blueprints with predefined permissions','Blueprint list; agents linked to a blueprint','','Medium','Low','Medium',1],
+['IDN-04','idn',2,'S2 S3','No long-lived secrets: managed identity or federated credentials; no secrets in code','Credential report (secret type, expiry)','','High','Low','Medium',1],
+['IDN-05','idn',3,MS,'Each agent identity has a human sponsor; access reviews run on agent identities','Access review history; sponsor coverage %','','Medium','Low','Low',1],
+['IDN-06','idn',3,'S4','Local agents are linked to an Agent ID where supported, otherwise to the user and device','Linked vs unlinked local agents','Agent ID for local agents','Medium','Low','Low',0],
+['ACC-01','acc',2,MS,'CA policies target agent identities acting as an application; default deny, allow-listed resources','CA policy export; sign-in logs for agents','','High','Medium','Medium',1],
+['ACC-02','acc',2,MS,'For agents acting on behalf of a user (OBO), CA targets the users and the resources','CA policy export','','High','Medium','Medium',1],
+['ACC-03','acc',3,MS,'CA blocks agents rated high risk by ID Protection for agents','Risk-based CA policy; blocked sign-ins','Risk-based CA for agents','High','Low','Low',1],
+['ACC-04','acc',2,MS,'No broad application permissions (Sites.Read.All, Mail.ReadWrite) without approval; scoped permissions preferred','Permission report per agent','','High','Medium','Medium',1],
+['ACC-05','acc',2,'S3','User consent is disabled; admin consent workflow is used for agent permissions','Consent settings; consent requests log','','High','Medium','Low',1],
+['ACC-06','acc',3,'S4','Local agents are approved, restricted or blocked by risk level','Defender policy; blocked agents list','Local and shadow agent governance','High','Medium','Medium',0],
+['GRD-01','grd',2,'S1','Environment strategy: default environment locked down, managed environments, environment routing','Power Platform admin center export','','High','Medium','High',0],
+['GRD-02','grd',2,'S1','Connector DLP policies block high-risk connectors (HTTP, unmanaged MCP, personal storage)','DLP policy export','','High','Medium','Medium',0],
+['GRD-03','grd',2,'S2','Azure Policy enforces approved models, regions and private endpoints','Policy assignment and compliance state','','Medium','Low','Medium',0],
+['GRD-04','grd',2,'S2','Content safety and prompt injection shields are on for every model deployment','Guardrail config per deployment','','High','Low','Low',0],
+['GRD-05','grd',3,'S4','Unapproved local agent runtimes make the device noncompliant; approved agents run in execution containers','Intune compliance policy; container config','Intune controls for local agents','Medium','High','High',0],
+['GRD-06','grd',3,ALL,'High-impact actions (external email, deletion, payment) require human approval','Agent design review; tool configuration','','High','Medium','Medium',0],
+['NET-01','net',2,'S3 S4','Agent traffic goes through Global Secure Access (GSA), with a profile scoped to the agent session','GSA traffic profile; agent traffic logs','Preview for local agents','Medium','Medium','High',1],
+['NET-02','net',3,'S2 S3 S4','Agents can reach only approved MCP servers (MCP firewall or allow-list)','MCP allow-list; blocked calls log','MCP firewall','High','Medium','Medium',0],
+['NET-03','net',3,'S3 S4','Web filtering and TLS inspection block unknown or malicious destinations for agents','Filtering policy; blocked destinations','','Medium','Medium','Medium',0],
+['NET-04','net',2,'S2','Foundry resources use private networking with no public endpoint','Network config per Foundry resource','','Medium','Low','Medium',0],
+['NET-05','net',3,'S1','Copilot Studio environments restrict outbound calls (virtual network support, IP firewall)','Environment network settings','','Medium','Low','Medium',0],
+['DAT-01','dat',2,'S1','DLP for Copilot blocks agents from processing content with restricted sensitivity labels','Purview DLP policy; policy matches','','High','Medium','Medium',1],
+['DAT-02','dat',2,'S1 S2','Knowledge sources are checked for oversharing before an agent uses them','Oversharing report; remediated sites','','High','Medium','High',0],
+['DAT-03','dat',2,'S2','Purview data security is applied when a Foundry agent is published','Purview integration status per project','','Medium','Low','Low',0],
+['DAT-04','dat',2,MS,'Purview DSPM for AI is enabled and captures agent interactions','DSPM for AI dashboard; audit coverage','','Medium','Low','Low',0],
+['DAT-05','dat',3,'S4','Endpoint DLP blocks sensitive data pasted or uploaded to AI apps; IRM risky AI usage policy is on','Endpoint DLP and IRM policy export','','High','High','Medium',0],
+['DAT-06','dat',3,MS,'Retention and eDiscovery cover agent interactions','Retention policy scope; eDiscovery test search','','Low','Low','Low',0],
+['DET-01','det',2,ALL,'Agent sign-in and audit logs are sent to the SIEM and kept at least 180 days','Diagnostic settings; retention config','','Medium','Low','Low',1],
+['DET-02','det',3,MS,'Risky agents (Entra ID Protection) are triaged within a defined SLA','Risky agents report; triage tickets','','High','Low','Medium',1],
+['DET-03','det',3,'S4','Runtime alerts for local agents are investigated with Advanced Hunting','Alert history; saved hunting queries','','Medium','Low','Medium',0],
+['DET-04','det',3,'S2','Traces and evaluations (safety, groundedness) run before each release and in production','Evaluation runs; release gate','','Medium','Low','Medium',0],
+['DET-05','det',2,'S3 S4','Shadow AI apps are discovered and sanctioned or blocked (Defender for Cloud Apps)','Cloud app catalog decisions','','Medium','Medium','Medium',0],
+['DET-06','det',4,ALL,'A playbook disables an agent and revokes its tokens automatically on high-severity alerts','Playbook; test run record','','Medium','Medium','High',0],
+['CST-01','cst',2,'S1','A spending policy is set per Copilot Studio environment','Billing policy per environment','','Low','Low','Low',0],
+['CST-02','cst',2,'S2','Foundry projects have budgets, token quotas and cost alerts','Budgets; quota config; alert rules','','Medium','Low','Low',0],
+['CST-03','cst',2,'S3','A spending policy covers third-party agents and services','Spending policy; vendor contracts','Agent 365 Cost Management','Low','Low','Low',0],
+['CST-04','cst',4,MS,'Agent cost is charged back to the owner\'s business unit','Chargeback report','','Low','Low','High',0],
+['CST-05','cst',4,MS,'Agents with cost and no usage for 90 days are retired','Cost vs usage report','','Low','Low','Medium',0]];
+const CONTROLS=RAW.map(r=>({id:r[0],p:r[1],lvl:r[2],src:r[3].split(' '),t:r[4],ev:r[5],prev:r[6],risk:r[7],impact:r[8],effort:r[9],auto:!!r[10]}));
+const BYID=Object.fromEntries(CONTROLS.map(c=>[c.id,c]));
+const GAPS=[
+ {s:'S3',p:'grd',risk:'Vendor agent acts outside its purpose',comp:'Contract clauses on guardrails, vendor attestation, least-privilege consent (ACC-04, ACC-05), human approval for high-impact actions (GRD-06).'},
+ {s:'S1',p:'net',risk:'Agent calls arbitrary endpoints through HTTP connectors',comp:'Connector DLP blocks HTTP and unmanaged MCP (GRD-02); environment IP firewall (NET-05).'},
+ {s:'S2',p:'net',risk:'Foundry agent reaches the internet or untrusted MCP',comp:'Private networking (NET-04); MCP allow-list (NET-02).'},
+ {s:'S3',p:'dat',risk:'Data leaves the tenant to the vendor platform',comp:'Sensitivity labels with encryption, DSPM for AI (DAT-04), data processing agreement.'},
+ {s:'S4',p:'cst',risk:'Unmanaged paid AI subscriptions and token spend',comp:'Shadow AI discovery (DET-05), software inventory, procurement rule for AI tools.'}];
+const XCUT=[
+ {id:'AUD-01',t:'Audit is on for all agent operations (InvokeAgent, ExecuteToolBySDK, FileCopied, SendAs) and searchable in Purview',lvl:2},
+ {id:'CP-01',t:'All four sources report into the same Agent 365 registry',lvl:3},
+ {id:'DAR-01',t:'A Dynamic Agent Risk score (preview) exists for every agent, whatever its source',lvl:3},
+ {id:'DAR-02',t:'A high risk score lowers access automatically through Conditional Access',lvl:3},
+ {id:'AUD-02',t:'10 agent actions per source can be traced end to end: trigger, identity, tool, data',lvl:3},
+ {id:'CP-02',t:'Agent 365 management rules (owner, approval, inactivity retirement) are enforced',lvl:4}];
+const STATUS={pass:{n:'Passed',pts:1},partial:{n:'Partial',pts:.5},fail:{n:'Failed',pts:0},investigate:{n:'Investigate',pts:null},na:{n:'N/A',pts:null},todo:{n:'Not assessed',pts:null}};
+const LEVELS=['Unaware','Visible','Controlled','Adaptive','Optimized'];
+const MILESTONES=[
+ {id:'M1',lvl:1,name:'Visibility',goal:'Every agent is discovered and listed.',days:30,c:'var(--s2)'},
+ {id:'M2',lvl:2,name:'Control',goal:'Every agent has an identity, an owner and static policies.',days:90,c:'var(--s1)'},
+ {id:'M3',lvl:3,name:'Adaptive',goal:'Access follows agent risk; detection is wired to the SOC.',days:180,c:'var(--s3)'},
+ {id:'M4',lvl:4,name:'Optimized',goal:'Lifecycle, response and cost control are automated.',days:365,c:'var(--s4)'}];
+const RISKW={High:3,Medium:2,Low:1};
+
+/* ================= State ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return iso(d);};
+const fmt=s=>{if(!s)return '';const d=new Date(s+'T00:00:00');return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});};
+
+function blank(){
+  const start=iso(new Date());
+  return {schema:1,meta:{org:'',tenantId:'',tenantName:'',generatedAt:'',tool:'page '+VERSION,mode:'blank'},
+    scope:{S1:true,S2:true,S3:true,S4:true},res:{},auto:{},notes:{},owner:{},x:{},
+    roadmap:{start:start,cadence:14,ms:Object.fromEntries(MILESTONES.map(m=>[m.id,{date:addDays(start,m.days),owner:''}]))}};
+}
+function sample(){
+  const st=blank(); st.meta.mode='sample'; st.meta.org='Contoso (sample data)'; st.meta.tenantName='contoso.onmicrosoft.com';
+  st.meta.generatedAt=new Date().toISOString();
+  const start=addDays(iso(new Date()),-45); st.roadmap.start=start;
+  MILESTONES.forEach(m=>{st.roadmap.ms[m.id].date=addDays(start,m.days);});
+  st.roadmap.ms.M1.owner='Identity team'; st.roadmap.ms.M2.owner='Security architecture'; st.roadmap.ms.M3.owner='SOC lead'; st.roadmap.ms.M4.owner='FinOps';
+  let seed=11; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const odds={1:[.8,.95],2:[.55,.8],3:[.2,.5],4:[.05,.2]};
+  CONTROLS.forEach(c=>{st.res[c.id]={};c.src.forEach(s=>{let [a,b]=odds[c.lvl];if(s==='S4'){a*=.6;b*=.8;}if(s==='S3')a*=.8;const r=rnd();st.res[c.id][s]=r<a?'pass':r<b?'partial':'fail';});});
+  st.res['NET-05']={S1:'na'}; st.res['INV-06']={S1:'investigate',S2:'investigate',S3:'investigate',S4:'fail'};
+  st.auto['IDN-05']={status:'partial',detail:'17 of 21 agent identities have at least one sponsor (81%).',checkedAt:st.meta.generatedAt};
+  st.auto['ACC-05']={status:'pass',detail:'User consent is disabled. Admin consent workflow is enabled with 3 reviewers.',checkedAt:st.meta.generatedAt};
+  st.auto['INV-06']={status:'investigate',detail:'4 agent identities have no sign-in in the last 90 days.',checkedAt:st.meta.generatedAt};
+  st.res['IDN-05']={S1:'partial',S2:'partial',S3:'partial'}; st.res['ACC-05']={S3:'pass'};
+  st.x={'AUD-01':true,'CP-01':true};
+  st.owner['ACC-03']='Marie (Identity)'; st.owner['GRD-02']='Power Platform CoE'; st.owner['DAT-05']='Workplace security';
+  st.notes['ACC-03']='Waiting for Agent 365 licences on pilot users before enabling the risk-based policy.';
+  return st;
+}
+function normalize(v){
+  const b=blank(); const o=Object.assign(b,v||{});
+  o.meta=Object.assign(blank().meta,v&&v.meta||{}); o.scope=Object.assign({S1:true,S2:true,S3:true,S4:true},o.scope||{});
+  ['res','auto','notes','owner','x'].forEach(k=>{o[k]=o[k]||{};});
+  o.roadmap=Object.assign(blank().roadmap,o.roadmap||{});
+  MILESTONES.forEach(m=>{o.roadmap.ms[m.id]=Object.assign({date:addDays(o.roadmap.start,m.days),owner:''},o.roadmap.ms[m.id]||{});});
+  return o;
+}
+function readEmbedded(){
+  try{const t=$('agaf-data').textContent.trim(); if(!t.startsWith('{'))return null; return JSON.parse(t);}catch(e){return null;}
+}
+const EMB=readEmbedded();
+const KEY='agaf:'+(EMB&&EMB.meta&&(EMB.meta.tenantId||'')+(EMB.meta.generatedAt||'')||'standalone');
+function load(){try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+let S=normalize(load()||EMB||sample());
+function edited(){ if(S.meta.mode==='sample'){S.meta.mode='edited sample';} save(); }
+
+/* ================= Scoring ================= */
+const statusOf=(c,s)=>(S.res[c.id]&&S.res[c.id][s])||'todo';
+const inScope=s=>!!S.scope[s];
+function cell(p,s){
+  let pts=0,poss=0,assessed=0,total=0;
+  CONTROLS.forEach(c=>{if(c.p!==p||!c.src.includes(s))return; total++; const r=statusOf(c,s); if(r==='todo')return; assessed++;
+    const w=STATUS[r].pts; if(w===null)return; pts+=w; poss++;});
+  return {score:poss?Math.round(pts/poss*100):null,assessed,total};
+}
+function srcScore(s){const v=PILLARS.map(p=>cell(p.id,s).score).filter(x=>x!==null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;}
+function srcLevel(s){let l=0;for(let L=1;L<=4;L++){const ok=CONTROLS.filter(c=>c.lvl<=L&&c.src.includes(s)).every(c=>['pass','na'].includes(statusOf(c,s)));if(ok)l=L;else break;}return l;}
+function capInfo(){const miss=L=>XCUT.filter(x=>x.lvl<=L&&!S.x[x.id]).map(x=>x.id);
+  for(let L=2;L<=4;L++){const m=miss(L);if(m.length)return {max:L-1,why:m};}return {max:4,why:[]};}
+function overall(){
+  const srcs=SOURCES.filter(s=>inScope(s.id)); const sc=srcs.map(s=>({s,v:srcScore(s.id)})).filter(x=>x.v!==null);
+  const weakest=sc.length?sc.reduce((a,b)=>b.v<a.v?b:a):null;
+  const raw=srcs.length?Math.min(...srcs.map(s=>srcLevel(s.id))):0; const cap=capInfo();
+  return {weakest,score:weakest?weakest.v:null,raw,level:Math.min(raw,cap.max),cap};
+}
+function pairs(filter){const out=[];CONTROLS.forEach(c=>c.src.forEach(s=>{if(inScope(s)&&(!filter||filter(c,s)))out.push([c,s]);}));return out;}
+function ctrlStatus(c){ // worst status across in-scope sources
+  const st=c.src.filter(inScope).map(s=>statusOf(c,s)); if(!st.length)return 'na';
+  for(const k of ['fail','partial','investigate','todo','pass','na']) if(st.includes(k))return k; return 'todo';
+}
+
+/* ================= Render: common ================= */
+function pill(st){return '<span class="pill st-'+st+'">'+STATUS[st].n+'</span>';}
+function riskEl(r){return '<span class="risk '+r+'"><i><b></b><b></b><b></b></i>'+r+'</span>';}
+function dots(c){return '<span class="dots">'+SOURCES.map(s=>{const ap=c.src.includes(s.id)&&inScope(s.id);const st=ap?statusOf(c,s.id):'na';
+  return '<span class="dot st-'+st+(ap?'':' hide')+'" style="--c:'+s.c+'" title="'+s.id+' '+esc(s.name)+(ap?': '+STATUS[st].n:'')+'">'+s.id+'</span>';}).join('')+'</span>';}
+function heatColor(v){return v===null?null:v>=80?'var(--heat-2)':v>=50?'var(--heat-1)':'var(--heat-0)';}
+
+function renderHeader(){
+  const m=S.meta; $('tenantLbl').textContent=[m.org,m.tenantName].filter(Boolean).join(' · ');
+  const b=$('banner');
+  if(m.mode==='sample'||m.mode==='edited sample'){b.hidden=false;$('bannerText').innerHTML='<b>Sample data.</b> These results are an example. Run <code>Invoke-AgafAssessment</code> on your tenant, or start a blank assessment.';}
+  else if(m.mode==='blank'&&!Object.keys(S.res).length){b.hidden=false;$('bannerText').innerHTML='<b>Blank assessment.</b> Record results in Controls, or load the JSON produced by the PowerShell module in Import &amp; export.';}
+  else b.hidden=true;
+  $('footer').textContent='AGAF '+VERSION+(m.generatedAt?' · Tenant data collected '+new Date(m.generatedAt).toLocaleString():'')+(m.tool?' · '+m.tool:'');
+}
+
+/* ================= Overview ================= */
+function renderOverview(){
+  const o=overall(); const pr=pairs();
+  const cnt=k=>pr.filter(([c,s])=>statusOf(c,s)===k).length;
+  const assessed=pr.filter(([c,s])=>statusOf(c,s)!=='todo').length;
+  $('kpis').innerHTML=
+   '<div class="card kpi"><div class="lbl">Overall AGAF score</div><div class="v">'+(o.score===null?'–':o.score)+'<small> / 100</small></div>'+
+     '<div class="foot">Level '+o.level+' · '+LEVELS[o.level]+(o.weakest?' · weakest source: '+esc(o.weakest.s.name):'')+'</div>'+
+     '<div class="lvlbar">'+[1,2,3,4].map(i=>'<i class="'+(i<=o.level?'on':'')+'"></i>').join('')+'</div>'+
+     (o.raw>o.level?'<div class="foot">Capped by missing prerequisite '+o.cap.why.join(', ')+'</div>':'')+'</div>'+
+   kpi('Passed',cnt('pass'),'pass')+kpi('Failed',cnt('fail')+cnt('partial'),'fail','incl. '+cnt('partial')+' partial')+
+   kpi('Investigate',cnt('investigate'),'investigate')+
+   '<div class="card kpi"><div class="lbl">Assessed</div><div class="v">'+(pr.length?Math.round(assessed/pr.length*100):0)+'<small> %</small></div><div class="foot">'+assessed+' of '+pr.length+' control × source results</div></div>';
+  $('srcCards').innerHTML=SOURCES.map(s=>{const v=srcScore(s.id),L=Math.min(srcLevel(s.id),o.cap.max);
+    return '<div class="card src'+(inScope(s.id)?'':' off')+'" style="--c:'+s.c+'" data-src="'+s.id+'" tabindex="0" role="button" aria-label="Show controls for '+esc(s.name)+'">'+
+     '<div class="top"><span class="n">'+s.id+' · '+esc(s.name)+'</span><span class="w">'+esc(s.who)+'</span></div>'+
+     '<div class="v">'+(v===null?'–':v)+'</div><div class="meter"><span style="width:'+(v||0)+'%"></span></div>'+
+     '<div class="w" style="margin-top:6px">Level '+L+' · '+LEVELS[L]+'</div>'+
+     '<label><input type="checkbox" data-scope="'+s.id+'" '+(inScope(s.id)?'checked':'')+'> In scope</label></div>';}).join('');
+  renderRadar(); renderHeat(); renderFocus();
+}
+function kpi(l,v,st,foot){return '<div class="card kpi"><div class="lbl">'+l+'</div><div class="v" style="color:var(--'+(st==='investigate'?'inv':st)+')">'+v+'</div><div class="foot">'+(foot||'control × source results')+'</div></div>';}
+function renderRadar(){
+  const cx=190,cy=172,R=118,n=PILLARS.length,css=getComputedStyle(document.documentElement);
+  const grid=css.getPropertyValue('--stroke').trim(),txt=css.getPropertyValue('--text-2').trim();
+  const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v];};
+  let h='';
+  [.25,.5,.75,1].forEach(k=>{h+='<polygon points="'+PILLARS.map((_,i)=>pt(i,k).join(',')).join(' ')+'" fill="none" stroke="'+grid+'"/>';});
+  PILLARS.forEach((p,i)=>{const [x,y]=pt(i,1);h+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="'+grid+'"/>';
+    const [lx,ly]=pt(i,1.16);const an=Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end';
+    h+='<text x="'+lx+'" y="'+(ly+4)+'" fill="'+txt+'" font-size="12" text-anchor="'+an+'">'+p.name+'</text>';});
+  [50,100].forEach(k=>{h+='<text x="'+(cx+4)+'" y="'+(cy-R*k/100+12)+'" fill="'+txt+'" font-size="10">'+k+'</text>';});
+  const dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const show=SOURCES.filter(s=>inScope(s.id));
+  show.forEach(s=>{const col=css.getPropertyValue('--'+s.id.toLowerCase()).trim()||s.hex;
+    const ps=PILLARS.map((p,i)=>{const v=cell(p.id,s.id).score;return pt(i,v===null?0:v/100);});
+    h+='<polygon points="'+ps.map(q=>q.join(',')).join(' ')+'" fill="'+col+'" fill-opacity="'+(dark?.14:.1)+'" stroke="'+col+'" stroke-width="2"/>';
+    ps.forEach(q=>{h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="'+col+'"/>';});});
+  $('radar').innerHTML=h;
+  $('radarLegend').innerHTML=show.map(s=>'<span><i style="--c:'+s.c+'"></i>'+s.id+' '+esc(s.name)+'</span>').join('');
+}
+function renderHeat(){
+  let h='<thead><tr><th></th>'+SOURCES.map(s=>'<th class="col" style="--c:'+s.c+'">'+s.id+' <span class="hide-sm">'+esc(s.name)+'</span></th>').join('')+'</tr></thead><tbody>';
+  PILLARS.forEach(p=>{h+='<tr><th>'+p.name+'</th>';
+    SOURCES.forEach(s=>{const r=cell(p.id,s.id),gap=GAPS.some(g=>g.s===s.id&&g.p===p.id);
+      if(!inScope(s.id)){h+='<td class="empty" data-p="'+p.id+'" data-s="'+s.id+'">out of scope</td>';return;}
+      if(!r.total){h+='<td class="empty gap" data-p="'+p.id+'" data-s="'+s.id+'"><small>GAP</small>no control</td>';return;}
+      const col=heatColor(r.score);
+      h+='<td class="'+(col?'':'empty ')+(gap?'gap':'')+'" data-p="'+p.id+'" data-s="'+s.id+'" style="'+(col?'background-color:'+col:'')+'" title="'+r.assessed+' of '+r.total+' controls assessed">'+(gap?'<small>GAP</small>':'')+(r.score===null?'–':r.score)+'</td>';});
+    h+='</tr>';});
+  $('heat').innerHTML=h+'</tbody>';
+}
+function renderFocus(){
+  const rows=CONTROLS.filter(c=>['fail','partial'].includes(ctrlStatus(c)))
+    .sort((a,b)=>RISKW[b.risk]-RISKW[a.risk]||RISKW[a.effort]-RISKW[b.effort]||a.lvl-b.lvl).slice(0,10);
+  if(!rows.length){$('focus').innerHTML='<tbody><tr><td class="empty-st">No failed or partial control yet. Record results in Controls.</td></tr></tbody>';return;}
+  $('focus').innerHTML='<thead><tr><th>Control</th><th>Risk</th><th>Status</th><th class="hide-sm">Effort</th><th class="hide-sm">Sources</th><th class="hide-sm">Milestone</th></tr></thead><tbody>'+
+   rows.map(c=>'<tr data-id="'+c.id+'"><td><div class="t">'+esc(c.t)+'</div><div class="meta"><span class="id">'+c.id+'</span>'+(c.risk==='High'&&c.effort==='Low'?'<span class="tag auto">QUICK WIN</span>':'')+(c.prev?'<span class="tag prev">PREVIEW</span>':'')+'</div></td><td>'+riskEl(c.risk)+'</td><td>'+pill(ctrlStatus(c))+'</td><td class="hide-sm">'+c.effort+'</td><td class="hide-sm">'+dots(c)+'</td><td class="hide-sm">M'+c.lvl+' · '+MILESTONES[c.lvl-1].name+'</td></tr>').join('')+'</tbody>';
+}
+
+/* ================= Controls ================= */
+const F={q:'',p:'',s:'',st:'',risk:'',lvl:'',type:'',rel:'',sort:'id',dir:1};
+function opts(id,label,items){$(id).innerHTML='<option value="">'+label+'</option>'+items.map(i=>'<option value="'+i[0]+'">'+esc(i[1])+'</option>').join('');}
+function initFilters(){
+  opts('fPillar','All pillars',PILLARS.map(p=>[p.id,p.name]));
+  opts('fSource','All sources',SOURCES.map(s=>[s.id,s.id+' '+s.name]));
+  opts('fStatus','All statuses',Object.keys(STATUS).map(k=>[k,STATUS[k].n]));
+  opts('fRisk','All risks',[['High','High'],['Medium','Medium'],['Low','Low']]);
+  opts('fLevel','All levels',[1,2,3,4].map(l=>[String(l),'Level '+l+' · '+LEVELS[l]]));
+  opts('fType','Automated & manual',[['auto','Automated'],['manual','Manual']]);
+  opts('fRelease','GA & preview',[['ga','GA only'],['preview','Preview only']]);
+}
+function syncFilters(){$('q').value=F.q;$('fPillar').value=F.p;$('fSource').value=F.s;$('fStatus').value=F.st;$('fRisk').value=F.risk;$('fLevel').value=F.lvl;$('fType').value=F.type;$('fRelease').value=F.rel;}
+function match(c){
+  if(F.q){const q=F.q.toLowerCase();if(!(c.id+' '+c.t+' '+c.ev+' '+c.prev+' '+(S.owner[c.id]||'')).toLowerCase().includes(q))return false;}
+  if(F.p&&c.p!==F.p)return false;
+  const srcs=c.src.filter(s=>inScope(s)&&(!F.s||F.s===s)); if(!srcs.length)return false;
+  if(F.st&&!srcs.some(s=>statusOf(c,s)===F.st))return false;
+  if(F.risk&&c.risk!==F.risk)return false;
+  if(F.lvl&&String(c.lvl)!==F.lvl)return false;
+  if(F.type==='auto'&&!c.auto)return false; if(F.type==='manual'&&c.auto)return false;
+  if(F.rel==='preview'&&!c.prev)return false; if(F.rel==='ga'&&c.prev)return false;
+  return true;
+}
+const SORTS={id:c=>c.id,risk:c=>-RISKW[c.risk],status:c=>['fail','partial','investigate','todo','pass','na'].indexOf(ctrlStatus(c)),impact:c=>RISKW[c.impact],effort:c=>RISKW[c.effort],pillar:c=>PILLARS.findIndex(p=>p.id===c.p)*100+parseInt(c.id.slice(4))};
+function th(k,l,cls){return '<th'+(cls?' class="'+cls+'"':'')+' aria-sort="'+(F.sort===k?(F.dir>0?'ascending':'descending'):'none')+'"><button type="button" data-sort="'+k+'">'+l+(F.sort===k?(F.dir>0?' ▲':' ▼'):'')+'</button></th>';}
+function renderControls(){
+  const rows=CONTROLS.filter(match); const key=SORTS[F.sort];
+  rows.sort((a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:0)*F.dir||a.id.localeCompare(b.id);});
+  $('count').textContent=rows.length+' of '+CONTROLS.length+' controls';
+  if(!rows.length){$('ctl').innerHTML='<tbody><tr><td class="empty-st">No control matches these filters. <button class="btn link" type="button" data-clear="1">Clear filters</button></td></tr></tbody>';return;}
+  $('ctl').innerHTML='<thead><tr>'+th('pillar','Control')+th('risk','Risk')+th('status','Status')+th('impact','User impact','hide-sm')+th('effort','Effort','hide-sm')+'<th class="hide-sm">Sources</th></tr></thead><tbody>'+
+   rows.map(c=>'<tr data-id="'+c.id+'" tabindex="0"><td><div class="t">'+esc(c.t)+'</div><div class="meta"><span class="id">'+c.id+'</span><span class="tag">'+PILLARS.find(p=>p.id===c.p).name+'</span><span class="tag">L'+c.lvl+'</span>'+
+     (c.auto?'<span class="tag auto">AUTOMATED</span>':'')+(c.prev?'<span class="tag prev">PREVIEW</span>':'')+'</div></td>'+
+     '<td>'+riskEl(c.risk)+'</td><td>'+pill(ctrlStatus(c))+'</td><td class="hide-sm">'+c.impact+'</td><td class="hide-sm">'+c.effort+'</td><td class="hide-sm">'+dots(c)+'</td></tr>').join('')+'</tbody>';
+}
+
+/* ================= Flyout ================= */
+let flyId=null;
+function openFly(id){
+  const c=BYID[id]; if(!c)return; flyId=id; const a=S.auto[id];
+  const segs=c.src.filter(inScope).map(s=>{const so=SOURCES.find(x=>x.id===s),cur=statusOf(c,s);
+    return '<div class="segrow"><span class="s" style="--c:'+so.c+'"><i></i>'+s+' '+esc(so.name)+'</span><span class="seg" role="group" aria-label="Result for '+s+'">'+
+      ['pass','partial','fail','investigate','na'].map(k=>'<button type="button" class="'+k+'" data-st="'+k+'" data-src="'+s+'" aria-pressed="'+(cur===k)+'">'+STATUS[k].n+'</button>').join('')+'</span></div>';}).join('')||'<p class="sub">No source in scope for this control.</p>';
+  $('fly').innerHTML='<header><div style="flex:1"><div class="id" style="font-family:var(--mono);font-size:12px;color:var(--text-2)">'+c.id+' · '+PILLARS.find(p=>p.id===c.p).name+' · Level '+c.lvl+'</div><h2 id="flyTitle">'+esc(c.t)+'</h2>'+
+    '<div class="meta" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'+pill(ctrlStatus(c))+(c.auto?'<span class="tag auto">AUTOMATED</span>':'<span class="tag">MANUAL</span>')+(c.prev?'<span class="tag prev">PREVIEW</span>':'')+'</div></div>'+
+    '<button class="btn" type="button" id="flyClose" aria-label="Close">Close</button></header>'+
+    '<div class="body">'+
+     '<div class="facts"><div><b>Risk</b>'+c.risk+'</div><div><b>User impact</b>'+c.impact+'</div><div><b>Effort</b>'+c.effort+'</div><div><b>Milestone</b>M'+c.lvl+' '+MILESTONES[c.lvl-1].name+'</div></div>'+
+     (a?'<div class="autobox"><b>Automated check · '+STATUS[a.status]?.n+'</b>'+(a.checkedAt?' · '+esc(new Date(a.checkedAt).toLocaleString()):'')+'<pre>'+esc(a.detail)+'</pre></div>':
+       (c.auto?'<div class="autobox">This control has an automated check. Run <code>Invoke-AgafAssessment</code> and load its JSON to fill it.</div>':''))+
+     (c.prev?'<div><h3>Preview dependency</h3>'+esc(c.prev)+'. Re-check its status at each assessment.</div>':'')+
+     '<div><h3>Result per source</h3>'+segs+'</div>'+
+     '<div><h3>Evidence to collect</h3>'+esc(c.ev)+'</div>'+
+     '<div class="field"><label for="fOwner">Owner</label><input id="fOwner" type="text" value="'+esc(S.owner[id]||'')+'" placeholder="Team or person accountable"></div>'+
+     '<div class="field"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="Evidence link, remediation, decision…">'+esc(S.notes[id]||'')+'</textarea></div>'+
+    '</div>';
+  $('fly').classList.add('on');$('fly').setAttribute('aria-hidden','false');$('scrim').classList.add('on');
+  $('flyClose').focus();
+}
+function closeFly(){$('fly').classList.remove('on');$('fly').setAttribute('aria-hidden','true');$('scrim').classList.remove('on');
+  const id=flyId; flyId=null; rerender(); if(id){const r=document.querySelector('#ctl tr[data-id="'+id+'"]'); if(r) r.focus();}}
+
+/* ================= Roadmap ================= */
+function msItems(m){
+  const items=[];CONTROLS.filter(c=>c.lvl===m.lvl).forEach(c=>c.src.forEach(s=>{if(inScope(s))items.push({c,s,st:statusOf(c,s)});}));
+  const x=XCUT.filter(z=>z.lvl===m.lvl);
+  const done=items.filter(i=>['pass','na'].includes(i.st)).length+x.filter(z=>S.x[z.id]).length;
+  const total=items.length+x.length; return {items,x,done,total,pct:total?Math.round(done/total*100):0};
+}
+function msState(m,info){const d=S.roadmap.ms[m.id].date,today=iso(new Date());
+  if(info.pct===100)return {t:'Done',c:'var(--pass)'}; if(d&&d<today)return {t:'Overdue',c:'var(--fail)'};
+  const days=(new Date(d)-new Date(today))/864e5; return days<21&&info.pct<70?{t:'At risk',c:'var(--inv)'}:{t:'On track',c:'var(--brand)'};}
+function nextMeeting(){const cad=+S.roadmap.cadence;if(!cad)return null;const start=new Date(S.roadmap.start+'T00:00:00'),today=new Date(iso(new Date())+'T00:00:00');
+  if(today<=start)return S.roadmap.start;const n=Math.ceil((today-start)/864e5/cad);return addDays(S.roadmap.start,n*cad);}
+function renderRoadmap(){
+  const R=S.roadmap; $('rmStart').value=R.start; $('rmCad').value=String(R.cadence);
+  const nm=nextMeeting(); $('nextMtg').textContent=nm?fmt(nm):'No cadence';
+  const dates=MILESTONES.map(m=>R.ms[m.id].date).filter(Boolean).sort();
+  const t0=new Date(R.start+'T00:00:00').getTime(), t1=new Date(addDays(dates[dates.length-1]||addDays(R.start,365),20)+'T00:00:00').getTime();
+  const pos=d=>Math.max(0,Math.min(100,(new Date(d+'T00:00:00').getTime()-t0)/(t1-t0)*100));
+  const today=iso(new Date()); let h='<div class="track"></div><div class="done" style="width:'+pos(today)+'%"></div>';
+  if(+R.cadence){for(let d=R.start,i=0;d<=iso(new Date(t1))&&i<80;d=addDays(d,+R.cadence),i++)h+='<span class="mtg" style="left:'+pos(d)+'%" title="Meeting '+fmt(d)+'"></span>';}
+  h+='<span class="edge" style="left:0">'+fmt(R.start)+'</span>';
+  MILESTONES.forEach(m=>{const info=msItems(m),d=R.ms[m.id].date;
+    h+='<div class="ms" style="left:'+pos(d)+'%;--c:'+m.c+'"><span class="lab">'+m.id+' · '+m.name+'</span><span class="d">'+fmt(d)+'</span><span class="gem"></span><span class="pc">'+info.pct+'%</span></div>';});
+  if(today>=R.start&&today<=iso(new Date(t1)))h+='<span class="today" style="left:'+pos(today)+'%"><span>Today</span></span>';
+  $('tl').innerHTML=h;
+  $('msCards').innerHTML=MILESTONES.map(m=>{const info=msItems(m),st=msState(m,info),ms=R.ms[m.id];
+    const open=info.items.filter(i=>!['pass','na'].includes(i.st));
+    const byCtrl={};open.forEach(i=>{(byCtrl[i.c.id]=byCtrl[i.c.id]||{c:i.c,srcs:[]}).srcs.push(i.s+' '+STATUS[i.st].n.toLowerCase());});
+    const list=Object.values(byCtrl).sort((a,b)=>RISKW[b.c.risk]-RISKW[a.c.risk]);
+    const xo=info.x.filter(z=>!S.x[z.id]);
+    return '<div class="card mscard" style="--c:'+m.c+'"><div class="hd"><div><h2>'+m.id+' · '+m.name+' (Level '+m.lvl+')</h2><p class="sub" style="margin:2px 0 0">'+m.goal+'</p></div><span class="state" style="color:'+st.c+'">'+st.t+'</span></div>'+
+     '<div class="row"><div class="field"><label for="d-'+m.id+'">Target date</label><input type="date" id="d-'+m.id+'" data-msdate="'+m.id+'" value="'+(ms.date||'')+'"></div>'+
+     '<div class="field" style="flex:1;min-width:160px"><label for="o-'+m.id+'">Milestone owner</label><input type="text" id="o-'+m.id+'" data-msowner="'+m.id+'" value="'+esc(ms.owner)+'" placeholder="Name or team"></div></div>'+
+     '<div class="meter" style="--c:'+m.c+'"><span style="width:'+info.pct+'%"></span></div><p class="sub" style="margin:6px 0 0">'+info.done+' of '+info.total+' items done · '+Object.keys(byCtrl).length+' controls open'+(xo.length?' · prerequisites open: '+xo.map(z=>z.id).join(', '):'')+'</p>'+
+     (list.length?'<ul>'+list.slice(0,6).map(o=>'<li><button type="button" data-open="'+o.c.id+'">'+o.c.id+'</button> '+esc(o.c.t)+' <span style="color:var(--text-2)">('+o.srcs.join(', ')+(S.owner[o.c.id]?' · '+esc(S.owner[o.c.id]):'')+')</span></li>').join('')+(list.length>6?'<li style="list-style:none;color:var(--text-2)">and '+(list.length-6)+' more</li>':'')+'</ul>':'<p class="sub">All controls of this level pass.</p>')+
+     '<div class="toolbar" style="margin-top:10px"><button class="btn" type="button" data-brief="'+m.id+'">Copy meeting brief</button><button class="btn link" type="button" data-filter-lvl="'+m.lvl+'">See controls</button></div></div>';}).join('');
+}
+function brief(mid){
+  const o=overall(),R=S.roadmap,today=iso(new Date());
+  const ms=mid?MILESTONES.find(m=>m.id===mid):(MILESTONES.find(m=>msItems(m).pct<100)||MILESTONES[3]);
+  const info=msItems(ms),st=msState(ms,info),M=R.ms[ms.id];
+  const L=[];
+  L.push('# Agent governance steering · '+(S.meta.org||'Organization')+' · '+fmt(nextMeeting()||today));
+  L.push('');
+  L.push('Overall AGAF score: '+(o.score===null?'n/a':o.score+'/100')+' · Level '+o.level+' ('+LEVELS[o.level]+')'+(o.weakest?' · weakest source: '+o.weakest.s.name:''));
+  L.push('Sources: '+SOURCES.filter(s=>inScope(s.id)).map(s=>s.id+' '+s.name+' '+(srcScore(s.id)??'n/a')).join(' | '));
+  L.push('');
+  L.push('## '+ms.id+' · '+ms.name+' (Level '+ms.lvl+') · target '+fmt(M.date)+' · '+info.pct+'% · '+st.t+(M.owner?' · owner: '+M.owner:''));
+  L.push(ms.goal);
+  const byC={};info.items.forEach(i=>{(byC[i.c.id]=byC[i.c.id]||{c:i.c,it:[]}).it.push(i);});
+  const doneC=Object.values(byC).filter(g=>g.it.every(i=>['pass','na'].includes(i.st)));
+  const openC=Object.values(byC).filter(g=>!g.it.every(i=>['pass','na'].includes(i.st))).sort((a,b)=>RISKW[b.c.risk]-RISKW[a.c.risk]||RISKW[a.c.effort]-RISKW[b.c.effort]);
+  L.push('');L.push('### Done ('+doneC.length+')');
+  doneC.forEach(g=>L.push('- '+g.c.id+' '+g.c.t));
+  if(!doneC.length)L.push('- None yet');
+  L.push('');L.push('### Open, highest risk first ('+openC.length+')');
+  openC.forEach(g=>L.push('- ['+g.c.risk+' risk, '+g.c.effort+' effort] '+g.c.id+' '+g.c.t+' · '+g.it.filter(i=>!['pass','na'].includes(i.st)).map(i=>i.s+' '+STATUS[i.st].n).join(', ')+' · owner: '+(S.owner[g.c.id]||'to assign')+(S.notes[g.c.id]?' · note: '+S.notes[g.c.id].replace(/\s+/g,' '):'')));
+  const xo=info.x.filter(z=>!S.x[z.id]); if(xo.length){L.push('');L.push('### Prerequisites still open');xo.forEach(z=>L.push('- '+z.id+' '+z.t));}
+  L.push('');L.push('### Decisions needed');
+  const prev=openC.filter(g=>g.c.prev); if(prev.length)L.push('- Preview dependencies: go or wait for '+prev.map(g=>g.c.id+' ('+g.c.prev+')').join('; '));
+  const unowned=openC.filter(g=>!S.owner[g.c.id]); if(unowned.length)L.push('- Assign owners: '+unowned.map(g=>g.c.id).join(', '));
+  const gaps=GAPS.filter(g=>inScope(g.s)); if(gaps.length&&ms.lvl>=2)L.push('- Accept residual risk or fund compensating controls for gaps: '+gaps.map(g=>g.s+' '+PILLARS.find(p=>p.id===g.p).name).join(', '));
+  if(!prev.length&&!unowned.length)L.push('- None');
+  L.push('');L.push('### Quick wins for the next sprint');
+  const qw=openC.filter(g=>g.c.effort==='Low').slice(0,5); qw.forEach(g=>L.push('- '+g.c.id+' '+g.c.t)); if(!qw.length)L.push('- None at low effort');
+  return L.join('\n');
+}
+
+/* ================= Gaps ================= */
+function renderGaps(){
+  $('gapList').innerHTML=GAPS.map(g=>{const s=SOURCES.find(x=>x.id===g.s),p=PILLARS.find(x=>x.id===g.p);
+    return '<div class="gapitem" style="--c:'+s.c+'"><b>'+s.id+' '+esc(s.name)+' · '+p.name+'</b>'+(inScope(s.id)?'':' <span class="tag">out of scope</span>')+'<p><b>Risk:</b> '+esc(g.risk)+'</p><p><b>Compensate:</b> '+esc(g.comp)+'</p></div>';}).join('');
+  $('xList').innerHTML=XCUT.map(x=>'<div class="xitem"><input type="checkbox" id="x-'+x.id+'" data-x="'+x.id+'" '+(S.x[x.id]?'checked':'')+'><label for="x-'+x.id+'"><b style="font-family:var(--mono);font-size:12px">'+x.id+'</b> '+esc(x.t)+'<small>Required for level '+x.lvl+' (milestone M'+x.lvl+')'+(S.auto[x.id]?' · automated: '+esc(S.auto[x.id].detail):'')+'</small></label></div>').join('');
+}
+function renderData(){
+  $('orgIn').value=S.meta.org||'';
+  const m=S.meta; $('metaTxt').textContent=(m.tenantName?'Tenant '+m.tenantName+(m.tenantId?' ('+m.tenantId+')':'')+'. ':'')+(m.generatedAt?'Collected '+new Date(m.generatedAt).toLocaleString()+'. ':'')+'Mode: '+m.mode+'.';
+}
+
+/* ================= Router & render ================= */
+const VIEWS=['overview','controls','roadmap','gaps','data','about'];
+function route(){const h=(location.hash||'').replace('#','');const v=VIEWS.includes(h)?h:'overview';
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav.side a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)); document.querySelectorAll('nav.side a[aria-current]').forEach(a=>a.setAttribute('aria-current','page'));
+  render(v); window.scrollTo(0,0);}
+function current(){const h=(location.hash||'').replace('#','');return VIEWS.includes(h)?h:'overview';}
+function render(v){renderHeader();({overview:renderOverview,controls:renderControls,roadmap:renderRoadmap,gaps:renderGaps,data:renderData,about:()=>{}})[v]();}
+function rerender(){render(current());}
+function go(v){if(current()===v)route();else location.hash=v;}
+
+/* ================= Events ================= */
+initFilters();
+window.addEventListener('hashchange',route);
+[['q','q'],['fPillar','p'],['fSource','s'],['fStatus','st'],['fRisk','risk'],['fLevel','lvl'],['fType','type'],['fRelease','rel']].forEach(([id,k])=>{
+  $(id).addEventListener(id==='q'?'input':'change',e=>{F[k]=e.target.value.trim();renderControls();});});
+function clearF(){Object.assign(F,{q:'',p:'',s:'',st:'',risk:'',lvl:'',type:'',rel:''});syncFilters();renderControls();}
+$('clear').onclick=clearF;
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('[data-clear]')){clearF();return;}
+  const so=t.closest('[data-sort]'); if(so){const k=so.dataset.sort;if(F.sort===k)F.dir*=-1;else{F.sort=k;F.dir=1;}renderControls();return;}
+  const seg=t.closest('.seg button'); if(seg&&flyId){const s=seg.dataset.src,k=seg.dataset.st;S.res[flyId]=S.res[flyId]||{};
+    if(S.res[flyId][s]===k)delete S.res[flyId][s];else S.res[flyId][s]=k; edited();
+    seg.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S.res[flyId][b.dataset.src]===b.dataset.st)));
+    const p=$('fly').querySelector('.meta .pill'); if(p)p.outerHTML=pill(ctrlStatus(BYID[flyId])); return;}
+  const op=t.closest('[data-open]'); if(op){openFly(op.dataset.open);return;}
+  const row=t.closest('tr[data-id]'); if(row){openFly(row.dataset.id);return;}
+  const td=t.closest('#heat td'); if(td){clearF();F.p=td.dataset.p;F.s=td.dataset.s;syncFilters();go('controls');return;}
+  const sc=t.closest('.src'); if(sc&&!t.closest('label')){clearF();F.s=sc.dataset.src;syncFilters();go('controls');return;}
+  const fl=t.closest('[data-filter-lvl]'); if(fl){clearF();F.lvl=fl.dataset.filterLvl;syncFilters();go('controls');return;}
+  const br=t.closest('[data-brief]'); if(br){copy(brief(br.dataset.brief),'Meeting brief');return;}
+  if(t.id==='scrim'||t.id==='flyClose'){closeFly();return;}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('fly').classList.contains('on'))closeFly();$('modal').classList.remove('on');}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr[data-id],.src')){e.preventDefault();e.target.click();}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.scope){S.scope[t.dataset.scope]=t.checked;edited();rerender();}
+  if(t.dataset.x){S.x[t.dataset.x]=t.checked;edited();}
+  if(t.dataset.msdate){S.roadmap.ms[t.dataset.msdate].date=t.value;edited();renderRoadmap();}
+  if(t.id==='rmStart'&&t.value){S.roadmap.start=t.value;edited();renderRoadmap();}
+  if(t.id==='rmCad'){S.roadmap.cadence=+t.value;edited();renderRoadmap();}
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='fOwner'&&flyId){S.owner[flyId]=t.value;edited();}
+  if(t.id==='fNotes'&&flyId){S.notes[flyId]=t.value;edited();}
+  if(t.dataset.msowner){S.roadmap.ms[t.dataset.msowner].owner=t.value;edited();}
+  if(t.id==='orgIn'){S.meta.org=t.value;edited();renderHeader();}
+});
+$('briefNext').onclick=()=>copy(brief(null),'Meeting brief');
+
+/* theme */
+function applyTheme(t){if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');try{localStorage.setItem('agaf:theme',t||'');}catch(e){}}
+try{const t=localStorage.getItem('agaf:theme');if(t)applyTheme(t);}catch(e){}
+$('themeBtn').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');applyTheme(cur==='dark'?'light':'dark');rerender();};
+
+/* data import/export */
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800);}
+function modal(title,note,text,importMode){$('mTitle').textContent=title;$('mNote').textContent=note;$('mText').value=text;$('mOk').style.display=importMode?'':'none';$('modal').classList.add('on');$('mText').focus();if(!importMode)$('mText').select();}
+$('mClose').onclick=()=>$('modal').classList.remove('on');
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on');});
+async function copy(text,label){try{await navigator.clipboard.writeText(text);toast(label+' copied');}catch(e){modal(label,'Copy is blocked here. Select the text and copy it.',text,false);}}
+function download(name,text,type){try{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Download started. If nothing happens, use Copy.');}catch(e){copy(text,name);}}
+function ingest(txt){try{const v=JSON.parse(txt);if(!v||typeof v!=='object'||!v.res)throw new Error('x');S=normalize(v);save();$('modal').classList.remove('on');go('overview');toast('Results loaded');return true;}catch(e){return false;}}
+$('mOk').onclick=()=>{if(!ingest($('mText').value))$('mNote').textContent='This is not an AGAF results file. Use the JSON written by Invoke-AgafAssessment or exported from this page.';};
+$('pasteBtn').onclick=()=>modal('Paste results JSON','Paste the content of the results file.','',true);
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{if(!ingest(t))toast('This file is not an AGAF results file');});});
+const fname=ext=>'agaf-'+((S.meta.org||S.meta.tenantName||'assessment').replace(/[^a-z0-9]+/gi,'-').toLowerCase())+'-'+iso(new Date())+'.'+ext;
+function csv(){const rows=[['Control','Pillar','Level','Risk','User impact','Effort','Automated','Preview','Source','Result','Owner','Control text','Evidence','Notes']];
+  CONTROLS.forEach(c=>c.src.forEach(s=>rows.push([c.id,PILLARS.find(p=>p.id===c.p).name,c.lvl,c.risk,c.impact,c.effort,c.auto?'Yes':'No',c.prev||'',s,STATUS[statusOf(c,s)].n,S.owner[c.id]||'',c.t,c.ev,S.notes[c.id]||''])));
+  return rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');}
+$('dlJson').onclick=()=>download(fname('json'),JSON.stringify(S,null,1),'application/json');
+$('cpJson').onclick=()=>copy(JSON.stringify(S,null,1),'JSON');
+$('dlCsv').onclick=()=>download(fname('csv'),csv(),'text/csv');
+$('cpCsv').onclick=()=>copy(csv(),'CSV');
+function setBlank(){const keepOrg=S.meta.org;S=blank();if(S.meta.mode==='blank'&&keepOrg&&!/sample/i.test(keepOrg))S.meta.org=keepOrg;save();go('overview');toast('Blank assessment ready');}
+$('blankBtn').onclick=setBlank; $('bannerBlank').onclick=setBlank;
+$('sampleBtn').onclick=()=>{S=sample();save();go('overview');toast('Sample data loaded');};
+
+route();
+</script>
+</body>
+</html>

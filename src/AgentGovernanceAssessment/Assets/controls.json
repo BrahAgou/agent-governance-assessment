@@ -1,0 +1,745 @@
+{
+  "version": "1.0.0",
+  "controls": [
+    {
+      "id": "INV-01",
+      "pillar": "Inventory",
+      "level": 1,
+      "sources": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "title": "All agents are listed in one registry (Agent 365 registry)",
+      "evidence": "Registry export; count matches each platform's own count",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "INV-02",
+      "pillar": "Inventory",
+      "level": 2,
+      "sources": [
+        "S3"
+      ],
+      "title": "Third-party platforms (Bedrock, Vertex, Databricks, Salesforce) are connected to the registry",
+      "evidence": "List of connected platforms; last sync date",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "INV-03",
+      "pillar": "Inventory",
+      "level": 1,
+      "sources": [
+        "S4"
+      ],
+      "title": "Local agents and MCP servers on endpoints are discovered by Defender",
+      "evidence": "Defender local agents inventory; device coverage %",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": false
+    },
+    {
+      "id": "INV-04",
+      "pillar": "Inventory",
+      "level": 2,
+      "sources": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "title": "Each agent has owner, sponsor, purpose, data classification and criticality",
+      "evidence": "% of agents with complete metadata",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "INV-05",
+      "pillar": "Inventory",
+      "level": 3,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "New agents need approval before they are published or shared",
+      "evidence": "Approval workflow config; sample of approved requests",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "INV-06",
+      "pillar": "Inventory",
+      "level": 4,
+      "sources": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "title": "Orphaned and inactive agents (no use for 90 days) are flagged and retired automatically",
+      "evidence": "Lifecycle rule; decommission log",
+      "preview": "Action Center, private preview expected December 2026",
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": true
+    },
+    {
+      "id": "IDN-01",
+      "pillar": "Identity",
+      "level": 2,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "Each agent has its own Entra Agent ID; no shared service accounts",
+      "evidence": "Agent identities vs registry count",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": true
+    },
+    {
+      "id": "IDN-02",
+      "pillar": "Identity",
+      "level": 2,
+      "sources": [
+        "S1"
+      ],
+      "title": "Copilot Studio agents are migrated to Agent ID",
+      "evidence": "Migration status per environment",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "IDN-03",
+      "pillar": "Identity",
+      "level": 3,
+      "sources": [
+        "S2",
+        "S3"
+      ],
+      "title": "Agents are created from agent identity blueprints with predefined permissions",
+      "evidence": "Blueprint list; agents linked to a blueprint",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": true
+    },
+    {
+      "id": "IDN-04",
+      "pillar": "Identity",
+      "level": 2,
+      "sources": [
+        "S2",
+        "S3"
+      ],
+      "title": "No long-lived secrets: managed identity or federated credentials; no secrets in code",
+      "evidence": "Credential report (secret type, expiry)",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": true
+    },
+    {
+      "id": "IDN-05",
+      "pillar": "Identity",
+      "level": 3,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "Each agent identity has a human sponsor; access reviews run on agent identities",
+      "evidence": "Access review history; sponsor coverage %",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": true
+    },
+    {
+      "id": "IDN-06",
+      "pillar": "Identity",
+      "level": 3,
+      "sources": [
+        "S4"
+      ],
+      "title": "Local agents are linked to an Agent ID where supported, otherwise to the user and device",
+      "evidence": "Linked vs unlinked local agents",
+      "preview": "Agent ID for local agents",
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": false
+    },
+    {
+      "id": "ACC-01",
+      "pillar": "Access",
+      "level": 2,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "CA policies target agent identities acting as an application; default deny, allow-listed resources",
+      "evidence": "CA policy export; sign-in logs for agents",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": true
+    },
+    {
+      "id": "ACC-02",
+      "pillar": "Access",
+      "level": 2,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "For agents acting on behalf of a user (OBO), CA targets the users and the resources",
+      "evidence": "CA policy export",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": true
+    },
+    {
+      "id": "ACC-03",
+      "pillar": "Access",
+      "level": 3,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "CA blocks agents rated high risk by ID Protection for agents",
+      "evidence": "Risk-based CA policy; blocked sign-ins",
+      "preview": "Risk-based CA for agents",
+      "risk": "High",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": true
+    },
+    {
+      "id": "ACC-04",
+      "pillar": "Access",
+      "level": 2,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "No broad application permissions (Sites.Read.All, Mail.ReadWrite) without approval; scoped permissions preferred",
+      "evidence": "Permission report per agent",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": true
+    },
+    {
+      "id": "ACC-05",
+      "pillar": "Access",
+      "level": 2,
+      "sources": [
+        "S3"
+      ],
+      "title": "User consent is disabled; admin consent workflow is used for agent permissions",
+      "evidence": "Consent settings; consent requests log",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "Low",
+      "automated": true
+    },
+    {
+      "id": "ACC-06",
+      "pillar": "Access",
+      "level": 3,
+      "sources": [
+        "S4"
+      ],
+      "title": "Local agents are approved, restricted or blocked by risk level",
+      "evidence": "Defender policy; blocked agents list",
+      "preview": "Local and shadow agent governance",
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "GRD-01",
+      "pillar": "Guardrails",
+      "level": 2,
+      "sources": [
+        "S1"
+      ],
+      "title": "Environment strategy: default environment locked down, managed environments, environment routing",
+      "evidence": "Power Platform admin center export",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "High",
+      "automated": false
+    },
+    {
+      "id": "GRD-02",
+      "pillar": "Guardrails",
+      "level": 2,
+      "sources": [
+        "S1"
+      ],
+      "title": "Connector DLP policies block high-risk connectors (HTTP, unmanaged MCP, personal storage)",
+      "evidence": "DLP policy export",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "GRD-03",
+      "pillar": "Guardrails",
+      "level": 2,
+      "sources": [
+        "S2"
+      ],
+      "title": "Azure Policy enforces approved models, regions and private endpoints",
+      "evidence": "Policy assignment and compliance state",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "GRD-04",
+      "pillar": "Guardrails",
+      "level": 2,
+      "sources": [
+        "S2"
+      ],
+      "title": "Content safety and prompt injection shields are on for every model deployment",
+      "evidence": "Guardrail config per deployment",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": false
+    },
+    {
+      "id": "GRD-05",
+      "pillar": "Guardrails",
+      "level": 3,
+      "sources": [
+        "S4"
+      ],
+      "title": "Unapproved local agent runtimes make the device noncompliant; approved agents run in execution containers",
+      "evidence": "Intune compliance policy; container config",
+      "preview": "Intune controls for local agents",
+      "risk": "Medium",
+      "userImpact": "High",
+      "effort": "High",
+      "automated": false
+    },
+    {
+      "id": "GRD-06",
+      "pillar": "Guardrails",
+      "level": 3,
+      "sources": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "title": "High-impact actions (external email, deletion, payment) require human approval",
+      "evidence": "Agent design review; tool configuration",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "NET-01",
+      "pillar": "Network",
+      "level": 2,
+      "sources": [
+        "S3",
+        "S4"
+      ],
+      "title": "Agent traffic goes through Global Secure Access (GSA), with a profile scoped to the agent session",
+      "evidence": "GSA traffic profile; agent traffic logs",
+      "preview": "Preview for local agents",
+      "risk": "Medium",
+      "userImpact": "Medium",
+      "effort": "High",
+      "automated": true
+    },
+    {
+      "id": "NET-02",
+      "pillar": "Network",
+      "level": 3,
+      "sources": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "title": "Agents can reach only approved MCP servers (MCP firewall or allow-list)",
+      "evidence": "MCP allow-list; blocked calls log",
+      "preview": "MCP firewall",
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "NET-03",
+      "pillar": "Network",
+      "level": 3,
+      "sources": [
+        "S3",
+        "S4"
+      ],
+      "title": "Web filtering and TLS inspection block unknown or malicious destinations for agents",
+      "evidence": "Filtering policy; blocked destinations",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "NET-04",
+      "pillar": "Network",
+      "level": 2,
+      "sources": [
+        "S2"
+      ],
+      "title": "Foundry resources use private networking with no public endpoint",
+      "evidence": "Network config per Foundry resource",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "NET-05",
+      "pillar": "Network",
+      "level": 3,
+      "sources": [
+        "S1"
+      ],
+      "title": "Copilot Studio environments restrict outbound calls (virtual network support, IP firewall)",
+      "evidence": "Environment network settings",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "DAT-01",
+      "pillar": "Data",
+      "level": 2,
+      "sources": [
+        "S1"
+      ],
+      "title": "DLP for Copilot blocks agents from processing content with restricted sensitivity labels",
+      "evidence": "Purview DLP policy; policy matches",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": true
+    },
+    {
+      "id": "DAT-02",
+      "pillar": "Data",
+      "level": 2,
+      "sources": [
+        "S1",
+        "S2"
+      ],
+      "title": "Knowledge sources are checked for oversharing before an agent uses them",
+      "evidence": "Oversharing report; remediated sites",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Medium",
+      "effort": "High",
+      "automated": false
+    },
+    {
+      "id": "DAT-03",
+      "pillar": "Data",
+      "level": 2,
+      "sources": [
+        "S2"
+      ],
+      "title": "Purview data security is applied when a Foundry agent is published",
+      "evidence": "Purview integration status per project",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": false
+    },
+    {
+      "id": "DAT-04",
+      "pillar": "Data",
+      "level": 2,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "Purview DSPM for AI is enabled and captures agent interactions",
+      "evidence": "DSPM for AI dashboard; audit coverage",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": false
+    },
+    {
+      "id": "DAT-05",
+      "pillar": "Data",
+      "level": 3,
+      "sources": [
+        "S4"
+      ],
+      "title": "Endpoint DLP blocks sensitive data pasted or uploaded to AI apps; IRM risky AI usage policy is on",
+      "evidence": "Endpoint DLP and IRM policy export",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "High",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "DAT-06",
+      "pillar": "Data",
+      "level": 3,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "Retention and eDiscovery cover agent interactions",
+      "evidence": "Retention policy scope; eDiscovery test search",
+      "preview": null,
+      "risk": "Low",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": false
+    },
+    {
+      "id": "DET-01",
+      "pillar": "Detection",
+      "level": 2,
+      "sources": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "title": "Agent sign-in and audit logs are sent to the SIEM and kept at least 180 days",
+      "evidence": "Diagnostic settings; retention config",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": true
+    },
+    {
+      "id": "DET-02",
+      "pillar": "Detection",
+      "level": 3,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "Risky agents (Entra ID Protection) are triaged within a defined SLA",
+      "evidence": "Risky agents report; triage tickets",
+      "preview": null,
+      "risk": "High",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": true
+    },
+    {
+      "id": "DET-03",
+      "pillar": "Detection",
+      "level": 3,
+      "sources": [
+        "S4"
+      ],
+      "title": "Runtime alerts for local agents are investigated with Advanced Hunting",
+      "evidence": "Alert history; saved hunting queries",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "DET-04",
+      "pillar": "Detection",
+      "level": 3,
+      "sources": [
+        "S2"
+      ],
+      "title": "Traces and evaluations (safety, groundedness) run before each release and in production",
+      "evidence": "Evaluation runs; release gate",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "DET-05",
+      "pillar": "Detection",
+      "level": 2,
+      "sources": [
+        "S3",
+        "S4"
+      ],
+      "title": "Shadow AI apps are discovered and sanctioned or blocked (Defender for Cloud Apps)",
+      "evidence": "Cloud app catalog decisions",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Medium",
+      "effort": "Medium",
+      "automated": false
+    },
+    {
+      "id": "DET-06",
+      "pillar": "Detection",
+      "level": 4,
+      "sources": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "title": "A playbook disables an agent and revokes its tokens automatically on high-severity alerts",
+      "evidence": "Playbook; test run record",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Medium",
+      "effort": "High",
+      "automated": false
+    },
+    {
+      "id": "CST-01",
+      "pillar": "Cost",
+      "level": 2,
+      "sources": [
+        "S1"
+      ],
+      "title": "A spending policy is set per Copilot Studio environment",
+      "evidence": "Billing policy per environment",
+      "preview": null,
+      "risk": "Low",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": false
+    },
+    {
+      "id": "CST-02",
+      "pillar": "Cost",
+      "level": 2,
+      "sources": [
+        "S2"
+      ],
+      "title": "Foundry projects have budgets, token quotas and cost alerts",
+      "evidence": "Budgets; quota config; alert rules",
+      "preview": null,
+      "risk": "Medium",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": false
+    },
+    {
+      "id": "CST-03",
+      "pillar": "Cost",
+      "level": 2,
+      "sources": [
+        "S3"
+      ],
+      "title": "A spending policy covers third-party agents and services",
+      "evidence": "Spending policy; vendor contracts",
+      "preview": "Agent 365 Cost Management",
+      "risk": "Low",
+      "userImpact": "Low",
+      "effort": "Low",
+      "automated": false
+    },
+    {
+      "id": "CST-04",
+      "pillar": "Cost",
+      "level": 4,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "Agent cost is charged back to the owner's business unit",
+      "evidence": "Chargeback report",
+      "preview": null,
+      "risk": "Low",
+      "userImpact": "Low",
+      "effort": "High",
+      "automated": false
+    },
+    {
+      "id": "CST-05",
+      "pillar": "Cost",
+      "level": 4,
+      "sources": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "title": "Agents with cost and no usage for 90 days are retired",
+      "evidence": "Cost vs usage report",
+      "preview": null,
+      "risk": "Low",
+      "userImpact": "Low",
+      "effort": "Medium",
+      "automated": false
+    }
+  ]
+}
