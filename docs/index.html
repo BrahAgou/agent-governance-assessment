@@ -108,6 +108,10 @@ main{padding:24px 28px 64px;min-width:0}
 .risk.High i b{background:var(--fail)} .risk.Medium i b:nth-child(-n+2){background:var(--inv)} .risk.Low i b:first-child{background:var(--pass)}
 .tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:0 6px;border:1px solid var(--stroke-2);color:var(--text-2);white-space:nowrap}
 .tag.prev{border-color:color-mix(in srgb,var(--inv) 50%,transparent);color:var(--inv);background:var(--inv-bg)}
+.tag.lic{border-color:var(--stroke-2);color:var(--text-2);background:var(--surface-2)}
+.tag.miss{border-color:color-mix(in srgb,var(--fail) 50%,transparent);color:var(--fail);background:var(--fail-bg)}
+.lictbl td{vertical-align:top}
+.lictbl input{width:16px;height:16px;accent-color:var(--brand)}
 .tag.auto{border-color:color-mix(in srgb,var(--brand) 50%,transparent);color:var(--brand);background:var(--brand-bg)}
 .dots{display:inline-flex;gap:3px}
 .dot{width:22px;height:18px;border-radius:3px;font-size:9.5px;font-weight:700;display:grid;place-items:center;border-bottom:2px solid var(--c)}
@@ -268,6 +272,7 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
   <a href="#overview" data-v="overview"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v3H9zM9 7h5v7H9zM2 9h5v5H2z"/></svg><span data-i18n="navOverview"></span></a>
   <a href="#controls" data-v="controls"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 3h2v2H2zm4 0h8v2H6zM2 7h2v2H2zm4 0h8v2H6zm-4 4h2v2H2zm4 0h8v2H6z"/></svg><span data-i18n="navControls"></span></a>
   <a href="#roadmap" data-v="roadmap"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 7.25h14v1.5H1z"/><path d="M4 4.5 6.5 8 4 11.5 1.5 8zM12 4.5 14.5 8 12 11.5 9.5 8z"/></svg><span data-i18n="navRoadmap"></span></a>
+  <a href="#licences" data-v="licences"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 3h12v10H2zm1.5 1.5v7h9v-7zM5 6h6v1.2H5zm0 2.3h4v1.2H5z"/></svg><span data-i18n="navLic"></span></a>
   <a href="#gaps" data-v="gaps"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1 15 14H1zm-.75 5v4h1.5V6zm0 5v1.5h1.5V11z"/></svg><span data-i18n="navGaps"></span></a>
   <div class="grp" data-i18n="grpAssess"></div>
   <a href="#data" data-v="data"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.25 1h1.5v8.2l2.7-2.7 1.06 1.06L8 12.06 3.49 7.56 4.55 6.5l2.7 2.7zM2 13.5h12V15H2z"/></svg><span data-i18n="navData"></span></a>
@@ -312,6 +317,7 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
       <select class="sel" id="fLevel" aria-label="Level"></select>
       <select class="sel" id="fType" aria-label="Type"></select>
       <select class="sel" id="fRelease" aria-label="Release"></select>
+      <select class="sel" id="fLic" aria-label="Licence"></select>
       <button class="btn link" id="clear" type="button" data-i18n="clearFilters"></button>
       <span class="count" id="count"></span>
     </div>
@@ -334,6 +340,14 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
   </div>
   <div class="card"><h2 data-i18n="todoTitle"></h2><p class="sub" data-i18n="todoSub"></p><div class="scroll"><table class="tbl" id="todo"></table></div></div>
   <div class="grid mscards" id="msCards"></div>
+</section>
+
+<section class="view" id="v-licences">
+  <div class="ph"><h1 data-i18n="navLic"></h1><p data-i18n="licIntro"></p></div>
+  <div class="card"><h2 data-i18n="licOwnTitle"></h2><p class="sub" id="licDetected"></p>
+    <div class="toolbar"><span class="sub" style="margin:0" data-i18n="licPresets"></span><button class="btn" type="button" data-preset="E3">M365 E3</button><button class="btn" type="button" data-preset="E5">M365 E5</button><button class="btn" type="button" data-preset="E5A">M365 E5 + Agent 365</button><button class="btn" type="button" data-preset="E7">M365 E7</button><button class="btn link" type="button" data-preset="NONE" data-i18n="licClear"></button></div></div>
+  <div class="card" style="padding:0"><div class="scroll"><table class="tbl lictbl" id="licTbl"></table></div></div>
+  <p class="sub" data-i18n="licDisclaimer"></p>
 </section>
 
 <section class="view" id="v-gaps">
@@ -377,10 +391,10 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
 
 <script>
 'use strict';
-const VERSION='1.1.0';
+const VERSION='1.2.0';
 /* ================= i18n ================= */
 const D={
-en:{edition:'Community edition',theme:'Theme',grpReport:'Report',grpAssess:'Assessment',navOverview:'Overview',navControls:'Controls',navRoadmap:'Roadmap',navGaps:'Gaps & prerequisites',navData:'Import & export',navAbout:'About',
+en:{edition:'Community edition',theme:'Theme',grpReport:'Report',grpAssess:'Assessment',navOverview:'Overview',navControls:'Controls',navRoadmap:'Roadmap',navGaps:'Gaps & prerequisites',navData:'Import & export',navAbout:'About',navLic:'Licences',licIntro:'Licences each control depends on. Tick the ones your organization owns: controls that need a licence you do not have are flagged, and the brief and deck list what to secure.',licOwnTitle:'Licences you own',licPresets:'Quick set:',licClear:'Clear',licDetectedTxt:'Pre-filled from the tenant subscriptions on {d}. Review before relying on it.',licManual:'Tick what you own, or use a quick set.',cLic:'Licence',cIncluded:'Included in',cOwned:'Owned',cNeededBy:'Needed by',cOpenCtl:'Open controls',allLic:'All licences',licMissingOnly:'Licence missing',licMissing:'Missing licence',licNone:'No extra licence',licDisclaimer:'Licensing as published by Microsoft in November 2026 (Microsoft Learn, licensing pages). Check your agreement: bundles and prerequisites change, and preview features can change licence before GA.',bLic:'Licences to secure',dLic:'Licences to secure',dLicSub:'Licences required by open controls that are not ticked as owned',dLicNone:'All licences needed by open controls are owned.',
  startBlank:'Start a blank assessment',loadSample:'Load sample data',close:'Close',load:'Load',
  ovIntro:'How well agents are governed across every source: Copilot Studio, Microsoft Foundry, third-party platforms and local agents. The overall score is the score of the weakest source.',
  deckBtn:'Generate steering deck (.pptx)',briefBtn:'Copy meeting brief',
@@ -408,7 +422,7 @@ en:{edition:'Community edition',theme:'Theme',grpReport:'Report',grpAssess:'Asse
  bTitle:'Agent governance steering',bScore:'Overall AGAF score',bSources:'Sources',bDone:'Done',bNone:'None yet',bOpen:'Open, by priority',bPrereq:'Prerequisites still open',bDecisions:'Decisions needed',bPrevDep:'Preview dependencies: go or wait for {x}',bAssign:'Assign owners: {x}',bGaps:'Accept residual risk or fund compensating controls for gaps: {x}',bNoDec:'None',bQuick:'Quick wins for the next sprint',bNoQuick:'None at low effort',target:'target',owner:'owner',toAssign:'to assign',note:'note',risk:'risk',effort:'effort',
  dWhere:'Where we stand',dWhereSub:'Score per source and pillar',dLeft:'What is left, by priority',dLeftSub:'{n} controls not yet passed · page {p} of {t}',dTimeline:'Roadmap',dTimelineSub:'Milestones, progress and next meeting',dMs:'Current milestone',dDec:'Decisions and next steps',dNext:'Until the next meeting',dGen:'Generated by Agent Governance Assessment {v}',dOpenItems:'{n} open',dNoOwner:'no owner',dMeetings:'Meetings every {n} days',dAgenda:'Agenda',dAgendaItems:['Where we stand','What is left, by priority','Roadmap and milestones','Current milestone','Decisions and next steps']
 },
-fr:{edition:'Édition communautaire',theme:'Thème',grpReport:'Rapport',grpAssess:'Évaluation',navOverview:'Vue d’ensemble',navControls:'Contrôles',navRoadmap:'Feuille de route',navGaps:'Manques et prérequis',navData:'Import et export',navAbout:'À propos',
+fr:{edition:'Édition communautaire',theme:'Thème',grpReport:'Rapport',grpAssess:'Évaluation',navOverview:'Vue d’ensemble',navControls:'Contrôles',navRoadmap:'Feuille de route',navGaps:'Manques et prérequis',navData:'Import et export',navAbout:'À propos',navLic:'Licences',licIntro:'Les licences dont dépend chaque contrôle. Cochez celles que possède votre organisation : les contrôles qui demandent une licence absente sont signalés, et le brief comme le deck listent ce qu’il faut acquérir.',licOwnTitle:'Licences possédées',licPresets:'Sélection rapide :',licClear:'Effacer',licDetectedTxt:'Pré-rempli d’après les abonnements du tenant le {d}. À vérifier avant de s’y fier.',licManual:'Cochez ce que vous possédez, ou utilisez une sélection rapide.',cLic:'Licence',cIncluded:'Incluse dans',cOwned:'Possédée',cNeededBy:'Requise par',cOpenCtl:'Contrôles ouverts',allLic:'Toutes les licences',licMissingOnly:'Licence manquante',licMissing:'Licence manquante',licNone:'Aucune licence supplémentaire',licDisclaimer:'Licences telles que publiées par Microsoft en novembre 2026 (Microsoft Learn, pages licences). Vérifiez votre contrat : bundles et prérequis évoluent, et les fonctions en preview peuvent changer de licence avant la GA.',bLic:'Licences à acquérir',dLic:'Licences à acquérir',dLicSub:'Licences requises par les contrôles ouverts et non cochées comme possédées',dLicNone:'Toutes les licences requises par les contrôles ouverts sont possédées.',
  startBlank:'Démarrer une évaluation vierge',loadSample:'Charger l’exemple',close:'Fermer',load:'Charger',
  ovIntro:'Le niveau de gouvernance des agents sur chaque source : Copilot Studio, Microsoft Foundry, plateformes tierces et agents locaux. Le score global est celui de la source la plus faible.',
  deckBtn:'Générer le deck de steering (.pptx)',briefBtn:'Copier le brief de réunion',
@@ -580,6 +594,37 @@ const MILESTONES=[
 const mn=m=>m[LANG][0], mg=m=>m[LANG][1];
 const RISKW={High:3,Medium:2,Low:1};
 const COL=()=>LANG==='fr'?' : ':': ';
+/* Licences (Microsoft licensing, November 2026). inc = bundles that include it. */
+const LIC={
+ FREE:{en:'No extra licence',fr:'Aucune licence supplémentaire',inc:'Entra ID Free',incfr:'Entra ID Free'},
+ P1:{en:'Entra ID P1',fr:'Entra ID P1',inc:'M365 E3, M365 E5, M365 E7, Business Premium'},
+ P2:{en:'Entra ID P2',fr:'Entra ID P2',inc:'M365 E5, M365 E7, Defender Suite'},
+ A365:{en:'Microsoft Agent 365',fr:'Microsoft Agent 365',inc:'M365 E7, or standalone add-on (prerequisite: M365 E5, or E3 + Defender and Purview suites, or Business Premium)',incfr:'M365 E7, ou add-on autonome (prérequis : M365 E5, ou E3 + suites Defender et Purview, ou Business Premium)'},
+ IGA:{en:'Entra ID Governance',fr:'Entra ID Governance',inc:'Entra Suite, M365 E7'},
+ GSA:{en:'Entra Internet Access',fr:'Entra Internet Access',inc:'Entra Suite, M365 E7'},
+ MDE2:{en:'Defender for Endpoint P2',fr:'Defender for Endpoint P2',inc:'M365 E5, M365 E7, Defender Suite; local agents also with Agent 365',incfr:'M365 E5, M365 E7, Defender Suite ; agents locaux aussi avec Agent 365'},
+ MDA:{en:'Defender for Cloud Apps',fr:'Defender for Cloud Apps',inc:'M365 E5, M365 E7, Defender Suite'},
+ PUR:{en:'Purview Suite (E5 Compliance)',fr:'Purview Suite (E5 Compliance)',inc:'M365 E5, M365 E7'},
+ INT:{en:'Intune Plan 1',fr:'Intune Plan 1',inc:'M365 E3, M365 E5, M365 E7, Business Premium'},
+ PP:{en:'Copilot Studio / Power Platform',fr:'Copilot Studio / Power Platform',inc:'Copilot Studio capacity or Microsoft 365 Copilot; Managed Environments need premium licensing',incfr:'Capacité Copilot Studio ou Microsoft 365 Copilot ; les Managed Environments demandent des licences premium'},
+ AZ:{en:'Azure consumption',fr:'Consommation Azure',inc:'Azure subscription (pay as you go)',incfr:'Abonnement Azure (paiement à l’usage)'},
+ SEN:{en:'Microsoft Sentinel',fr:'Microsoft Sentinel',inc:'Azure consumption (ingestion and retention)',incfr:'Consommation Azure (ingestion et rétention)'}};
+const LICORDER=['FREE','P1','P2','A365','IGA','GSA','MDE2','MDA','PUR','INT','PP','AZ','SEN'];
+const PRESETS={E3:['P1','INT'],E5:['P1','P2','MDE2','MDA','PUR','INT'],E5A:['P1','P2','MDE2','MDA','PUR','INT','A365'],E7:['P1','P2','MDE2','MDA','PUR','INT','A365','IGA','GSA'],NONE:[]};
+const CLIC={'INV-01':['A365'],'INV-02':['A365'],'INV-03':['MDE2'],'INV-04':['A365'],'INV-05':['A365'],'INV-06':['A365'],
+ 'IDN-01':['FREE'],'IDN-02':['FREE','PP'],'IDN-03':['FREE'],'IDN-04':['FREE'],'IDN-05':['A365','IGA'],'IDN-06':['A365'],
+ 'ACC-01':['A365','P1'],'ACC-02':['P1'],'ACC-03':['A365','P2'],'ACC-04':['FREE'],'ACC-05':['FREE'],'ACC-06':['MDE2','A365'],
+ 'GRD-01':['PP'],'GRD-02':['PP'],'GRD-03':['AZ'],'GRD-04':['AZ'],'GRD-05':['INT','MDE2'],'GRD-06':['FREE'],
+ 'NET-01':['GSA','A365'],'NET-02':['GSA','A365'],'NET-03':['GSA'],'NET-04':['AZ'],'NET-05':['PP'],'NET-06':['AZ'],
+ 'DAT-01':['PUR','A365'],'DAT-02':['PUR'],'DAT-03':['PUR','AZ'],'DAT-04':['PUR'],'DAT-05':['PUR'],'DAT-06':['PUR'],
+ 'DET-01':['P1','SEN'],'DET-02':['P2','A365'],'DET-03':['MDE2'],'DET-04':['AZ'],'DET-05':['MDA'],'DET-06':['SEN'],
+ 'CST-01':['PP'],'CST-02':['AZ'],'CST-03':['A365'],'CST-04':['FREE'],'CST-05':['A365'],'CST-06':['AZ']};
+const XLIC={'AUD-01':['FREE'],'AUD-02':['FREE'],'CP-01':['A365'],'CP-02':['A365'],'DAR-01':['A365'],'DAR-02':['A365','P1']};
+const ln=k=>LIC[k][LANG];
+const linc=k=>(LANG==='fr'&&LIC[k].incfr)||LIC[k].inc;
+const owns=k=>k==='FREE'||!!(S.lic&&S.lic[k]);
+const missingLic=c=>(CLIC[c.id]||[]).filter(k=>!owns(k));
+const licTags=c=>(CLIC[c.id]||[]).map(k=>'<span class="tag '+(owns(k)?'lic':'miss')+'" title="'+esc(owns(k)?ln(k):T('licMissing')+COL()+ln(k))+'">'+esc(ln(k))+'</span>').join('');
 
 /* ================= State ================= */
 const $=id=>document.getElementById(id);
@@ -589,7 +634,7 @@ const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);r
 const loc=()=>LANG==='fr'?'fr-FR':'en-GB';
 const fmt=s=>{if(!s)return '';return new Date(s+'T00:00:00').toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'});};
 function blank(){const start=iso(new Date());
-  return {schema:1,meta:{org:'',tenantId:'',tenantName:'',generatedAt:'',tool:'page '+VERSION,mode:'blank'},scope:{S1:true,S2:true,S3:true,S4:true},res:{},auto:{},notes:{},owner:{},x:{},
+  return {schema:1,meta:{org:'',tenantId:'',tenantName:'',generatedAt:'',tool:'page '+VERSION,mode:'blank'},scope:{S1:true,S2:true,S3:true,S4:true},res:{},auto:{},notes:{},owner:{},x:{},lic:{},
     roadmap:{start,cadence:14,ms:Object.fromEntries(MILESTONES.map(m=>[m.id,{date:addDays(start,m.days),owner:''}]))}};}
 function sample(){
   const st=blank(); st.meta.mode='sample'; st.meta.org='Contoso'; st.meta.tenantName='contoso.onmicrosoft.com'; st.meta.generatedAt=new Date().toISOString();
@@ -604,13 +649,14 @@ function sample(){
   st.auto['NET-06']={status:'partial',detail:'AI gateway(s) found:\n  - apim-ai-prod (Platform): 3 model API(s), 1 MCP API(s)\nModel resources still reachable without the gateway:\n  - aoai-sandbox (public access on, API keys enabled)',checkedAt:st.meta.generatedAt};
   st.res['IDN-05']={S1:'partial',S2:'partial',S3:'partial'}; st.res['ACC-05']={S3:'pass'}; st.res['NET-06']={S2:'partial',S3:'partial'};
   st.x={'AUD-01':true,'CP-01':true};
+  st.lic={P1:true,P2:true,MDE2:true,MDA:true,PUR:true,INT:true,PP:true,AZ:true};
   st.owner['ACC-03']='Identity team'; st.owner['GRD-02']='Power Platform CoE'; st.owner['DAT-05']='Workplace security'; st.owner['NET-06']='Cloud platform';
   st.notes['ACC-03']='Waiting for Agent 365 licences on pilot users before enabling the risk-based policy.';
   return st;
 }
 function normalize(v){const o=Object.assign(blank(),v||{});
   o.meta=Object.assign(blank().meta,(v&&v.meta)||{}); o.scope=Object.assign({S1:true,S2:true,S3:true,S4:true},o.scope||{});
-  ['res','auto','notes','owner','x'].forEach(k=>{o[k]=o[k]||{};}); o.roadmap=Object.assign(blank().roadmap,o.roadmap||{});
+  ['res','auto','notes','owner','x','lic'].forEach(k=>{o[k]=o[k]||{};}); o.roadmap=Object.assign(blank().roadmap,o.roadmap||{});
   o.roadmap.ms=o.roadmap.ms||{}; MILESTONES.forEach(m=>{o.roadmap.ms[m.id]=Object.assign({date:addDays(o.roadmap.start,m.days),owner:''},o.roadmap.ms[m.id]||{});}); return o;}
 function readEmbedded(){try{const t=$('agaf-data').textContent.trim();if(!t.startsWith('{'))return null;return JSON.parse(t);}catch(e){return null;}}
 const EMB=readEmbedded();
@@ -701,24 +747,25 @@ function renderFocus(){const rows=prioritized().filter(x=>['fail','partial'].inc
   $('focus').innerHTML='<thead><tr><th>'+T('cControl')+'</th><th>'+T('cRisk')+'</th><th>'+T('cStatus')+'</th><th class="hide-sm">'+T('cEffort')+'</th><th class="hide-sm">'+T('cSources')+'</th><th class="hide-sm">'+T('cMilestone')+'</th></tr></thead><tbody>'+
     rows.map(({c})=>'<tr data-id="'+c.id+'" tabindex="0"><td><div class="t">'+esc(ct(c))+'</div><div class="meta"><span class="id">'+c.id+'</span>'+(c.risk==='High'&&c.effort==='Low'?'<span class="tag auto">'+T('quickWin')+'</span>':'')+(c.prev?'<span class="tag prev">'+T('preview')+'</span>':'')+'</div></td><td>'+riskEl(c.risk)+'</td><td>'+pill(ctrlStatus(c))+'</td><td class="hide-sm">'+hml(c.effort)+'</td><td class="hide-sm">'+dots(c)+'</td><td class="hide-sm">M'+c.lvl+' · '+mn(MILESTONES[c.lvl-1])+'</td></tr>').join('')+'</tbody>';}
 
-const F={q:'',p:'',s:'',st:'',risk:'',lvl:'',type:'',rel:'',sort:'pillar',dir:1};
+const F={q:'',p:'',s:'',st:'',risk:'',lvl:'',type:'',rel:'',lic:'',sort:'pillar',dir:1};
 function opts(id,label,items){$(id).innerHTML='<option value="">'+label+'</option>'+items.map(i=>'<option value="'+i[0]+'">'+esc(i[1])+'</option>').join('');}
 function initFilters(){opts('fPillar',T('allPillars'),PILLARS.map(p=>[p.id,pn(p.id)]));opts('fSource',T('allSources'),SOURCES.map(s=>[s.id,s.id+' '+sn(s)]));
   opts('fStatus',T('allStatus'),Object.keys(STATUS).map(k=>[k,stn(k)]));opts('fRisk',T('allRisks'),['High','Medium','Low'].map(k=>[k,hml(k)]));
   opts('fLevel',T('allLevels'),[1,2,3,4].map(l=>[String(l),T('level')+' '+l+' · '+lvn(l)]));opts('fType',T('bothTypes'),[['auto',T('automated')],['manual',T('manual')]]);
-  opts('fRelease',T('bothRel'),[['ga',T('gaOnly')],['preview',T('prevOnly')]]);}
-function syncFilters(){$('q').value=F.q;$('fPillar').value=F.p;$('fSource').value=F.s;$('fStatus').value=F.st;$('fRisk').value=F.risk;$('fLevel').value=F.lvl;$('fType').value=F.type;$('fRelease').value=F.rel;}
-function match(c){if(F.q){const q=F.q.toLowerCase();if(!(c.id+' '+c.t+' '+ct(c)+' '+c.ev+' '+cev(c)+' '+(S.owner[c.id]||'')).toLowerCase().includes(q))return false;}
+  opts('fRelease',T('bothRel'),[['ga',T('gaOnly')],['preview',T('prevOnly')]]);
+  opts('fLic',T('allLic'),[['missing',T('licMissingOnly')]].concat(LICORDER.filter(k=>k!=='FREE').map(k=>[k,ln(k)])));}
+function syncFilters(){$('fLic').value=F.lic;$('q').value=F.q;$('fPillar').value=F.p;$('fSource').value=F.s;$('fStatus').value=F.st;$('fRisk').value=F.risk;$('fLevel').value=F.lvl;$('fType').value=F.type;$('fRelease').value=F.rel;}
+function match(c){if(F.q){const q=F.q.toLowerCase();if(!(c.id+' '+c.t+' '+ct(c)+' '+c.ev+' '+cev(c)+' '+(S.owner[c.id]||'')+' '+(CLIC[c.id]||[]).map(ln).join(' ')).toLowerCase().includes(q))return false;}
   if(F.p&&c.p!==F.p)return false;const srcs=c.src.filter(s=>inScope(s)&&(!F.s||F.s===s));if(!srcs.length)return false;
   if(F.st&&!srcs.some(s=>statusOf(c,s)===F.st))return false;if(F.risk&&c.risk!==F.risk)return false;if(F.lvl&&String(c.lvl)!==F.lvl)return false;
-  if(F.type==='auto'&&!c.auto)return false;if(F.type==='manual'&&c.auto)return false;if(F.rel==='preview'&&!c.prev)return false;if(F.rel==='ga'&&c.prev)return false;return true;}
+  if(F.type==='auto'&&!c.auto)return false;if(F.type==='manual'&&c.auto)return false;if(F.rel==='preview'&&!c.prev)return false;if(F.rel==='ga'&&c.prev)return false;if(F.lic==='missing'&&!missingLic(c).length)return false;if(F.lic&&F.lic!=='missing'&&!(CLIC[c.id]||[]).includes(F.lic))return false;return true;}
 const SORTS={risk:c=>-RISKW[c.risk],status:c=>['fail','partial','investigate','todo','pass','na'].indexOf(ctrlStatus(c)),impact:c=>RISKW[c.impact],effort:c=>RISKW[c.effort],pillar:c=>PILLARS.findIndex(p=>p.id===c.p)*100+parseInt(c.id.slice(4))};
 const th=(k,l,cls)=>'<th'+(cls?' class="'+cls+'"':'')+' aria-sort="'+(F.sort===k?(F.dir>0?'ascending':'descending'):'none')+'"><button type="button" data-sort="'+k+'">'+l+(F.sort===k?(F.dir>0?' ▲':' ▼'):'')+'</button></th>';
 function renderControls(){const rows=CONTROLS.filter(match),key=SORTS[F.sort];rows.sort((a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:0)*F.dir||a.id.localeCompare(b.id);});
   $('count').textContent=T('ofControls',{a:rows.length,b:CONTROLS.length});
   if(!rows.length){$('ctl').innerHTML='<tbody><tr><td class="empty-st">'+T('noMatch')+' <button class="btn link" type="button" data-clear="1">'+T('clearFilters')+'</button></td></tr></tbody>';return;}
   $('ctl').innerHTML='<thead><tr>'+th('pillar',T('cControl'))+th('risk',T('cRisk'))+th('status',T('cStatus'))+th('impact',T('cImpact'),'hide-sm')+th('effort',T('cEffort'),'hide-sm')+'<th class="hide-sm">'+T('cSources')+'</th></tr></thead><tbody>'+
-    rows.map(c=>'<tr data-id="'+c.id+'" tabindex="0"><td><div class="t">'+esc(ct(c))+'</div><div class="meta"><span class="id">'+c.id+'</span><span class="tag">'+pn(c.p)+'</span><span class="tag">L'+c.lvl+'</span>'+(c.auto?'<span class="tag auto">'+T('auto')+'</span>':'')+(c.prev?'<span class="tag prev">'+T('preview')+'</span>':'')+'</div></td>'+
+    rows.map(c=>'<tr data-id="'+c.id+'" tabindex="0"><td><div class="t">'+esc(ct(c))+'</div><div class="meta"><span class="id">'+c.id+'</span><span class="tag">'+pn(c.p)+'</span><span class="tag">L'+c.lvl+'</span>'+(c.auto?'<span class="tag auto">'+T('auto')+'</span>':'')+(c.prev?'<span class="tag prev">'+T('preview')+'</span>':'')+licTags(c)+'</div></td>'+
       '<td>'+riskEl(c.risk)+'</td><td>'+pill(ctrlStatus(c))+'</td><td class="hide-sm">'+hml(c.impact)+'</td><td class="hide-sm">'+hml(c.effort)+'</td><td class="hide-sm">'+dots(c)+'</td></tr>').join('')+'</tbody>';}
 
 let flyId=null;
@@ -728,6 +775,7 @@ function openFly(id){const c=BYID[id];if(!c)return;flyId=id;const a=S.auto[id];
   $('fly').innerHTML='<header><div style="flex:1"><div style="font-family:var(--mono);font-size:12px;color:var(--text-2)">'+c.id+' · '+pn(c.p)+' · '+T('level')+' '+c.lvl+'</div><h2 id="flyTitle">'+esc(ct(c))+'</h2>'+
     '<div class="meta" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'+pill(ctrlStatus(c))+(c.auto?'<span class="tag auto">'+T('auto')+'</span>':'<span class="tag">'+T('man')+'</span>')+(c.prev?'<span class="tag prev">'+T('preview')+'</span>':'')+'</div></div>'+
     '<button class="btn" type="button" id="flyClose">'+T('close')+'</button></header><div class="body">'+
+    '<div><h3>'+T('navLic')+'</h3><div class="meta" style="display:flex;gap:6px;flex-wrap:wrap">'+licTags(c)+'</div>'+(missingLic(c).length?'<p class="sub" style="margin:6px 0 0;color:var(--fail)">'+T('licMissing')+COL()+missingLic(c).map(ln).join(', ')+'</p>':'')+'<p class="sub" style="margin:6px 0 0">'+(CLIC[c.id]||[]).filter(k=>k!=='FREE').map(k=>esc(ln(k))+COL()+esc(linc(k))).join('<br>')+'</p></div>'+
     '<div class="facts"><div><b>'+T('cRisk')+'</b>'+hml(c.risk)+'</div><div><b>'+T('cImpact')+'</b>'+hml(c.impact)+'</div><div><b>'+T('cEffort')+'</b>'+hml(c.effort)+'</div><div><b>'+T('cMilestone')+'</b>M'+c.lvl+' '+mn(MILESTONES[c.lvl-1])+'</div></div>'+
     (a?'<div class="autobox"><b>'+T('fAuto')+' · '+(STATUS[a.status]?stn(a.status):esc(a.status))+'</b>'+(a.checkedAt&&!isNaN(new Date(a.checkedAt))?' · '+new Date(a.checkedAt).toLocaleString(loc()):'')+'<pre>'+esc(a.detail)+'</pre></div>':(c.auto?'<div class="autobox">'+T('fAutoNone')+'</div>':''))+
     (c.prev?'<div><h3>'+T('fPrev')+'</h3>'+esc(T('fPrevTxt',{x:cprev(c)}))+'</div>':'')+
@@ -768,6 +816,7 @@ function renderRoadmap(){const R=S.roadmap;$('rmStart').value=R.start;$('rmCad')
      '<div class="meter" style="--c:'+m.c+'"><span style="width:'+info.pct+'%"></span></div><p class="sub" style="margin:6px 0 0">'+T('msItems',{a:info.done,b:info.total,c:list.length})+(xo.length?' · '+T('msPrereq',{x:xo.map(z=>z.id).join(', ')}):'')+'</p>'+
      (list.length?'<ul>'+list.slice(0,6).map(x=>'<li><button type="button" data-open="'+x.c.id+'">#'+x.rank+' '+x.c.id+'</button> '+esc(ct(x.c))+' <span style="color:var(--text-2)">('+x.open.map(s=>s+' '+stn(statusOf(x.c,s)).toLowerCase()).join(', ')+(S.owner[x.c.id]?' · '+esc(S.owner[x.c.id]):'')+')</span></li>').join('')+(list.length>6?'<li style="list-style:none;color:var(--text-2)">'+T('andMore',{n:list.length-6})+'</li>':'')+'</ul>':'<p class="sub">'+T('msAllPass')+'</p>')+
      '<div class="toolbar" style="margin-top:10px"><button class="btn" type="button" data-brief="'+m.id+'">'+T('briefBtn')+'</button><button class="btn link" type="button" data-filter-lvl="'+m.lvl+'">'+T('seeControls')+'</button></div></div>';}).join('');}
+function licToSecure(list){const by={};list.forEach(x=>missingLic(x.c).forEach(k=>{(by[k]=by[k]||[]).push(x.c.id);}));return LICORDER.filter(k=>by[k]).map(k=>({k,ids:by[k]}));}
 function currentMs(){return MILESTONES.find(m=>msItems(m).pct<100)||MILESTONES[3];}
 function decisions(open,ms){const out=[];const prev=open.filter(x=>x.c.prev);if(prev.length)out.push(T('bPrevDep',{x:prev.map(x=>x.c.id+' ('+cprev(x.c)+')').join('; ')}));
   const un=open.filter(x=>!S.owner[x.c.id]&&x.c.risk==='High');if(un.length)out.push(T('bAssign',{x:un.map(x=>x.c.id).join(', ')}));
@@ -784,6 +833,7 @@ function brief(mid){const o=overall(),R=S.roadmap,today=iso(new Date());const ms
   open.forEach(x=>L.push('- #'+x.rank+' ['+hml(x.c.risk)+' '+T('risk')+', '+hml(x.c.effort)+' '+T('effort')+'] '+x.c.id+' '+ct(x.c)+' · '+x.open.map(s=>s+' '+stn(statusOf(x.c,s))).join(', ')+' · '+T('owner')+COL()+(S.owner[x.c.id]||T('toAssign'))+(S.notes[x.c.id]?' · '+T('note')+COL()+S.notes[x.c.id].replace(/\s+/g,' '):'')));
   const xo=info.x.filter(z=>!S.x[z.id]);if(xo.length){L.push('');L.push('### '+T('bPrereq'));xo.forEach(z=>L.push('- '+z.id+' '+z[LANG]));}
   L.push('');L.push('### '+T('bDecisions'));const dec=decisions(open,ms);(dec.length?dec:[T('bNoDec')]).forEach(d=>L.push('- '+d));
+  const ml=licToSecure(open);if(ml.length){L.push('');L.push('### '+T('bLic'));ml.forEach(m=>L.push('- '+ln(m.k)+' ('+linc(m.k)+')'+COL()+m.ids.join(', ')));}
   L.push('');L.push('### '+T('bQuick'));const qw=all.filter(x=>x.c.effort==='Low').slice(0,5);qw.forEach(x=>L.push('- '+x.c.id+' '+ct(x.c)));if(!qw.length)L.push('- '+T('bNoQuick'));
   return L.join('\n');}
 
@@ -871,30 +921,44 @@ async function deck(){
   s.addText(T('dNext')+(nm?' ('+fmt(nm)+')':''),{x:6.9,y:1.2,w:6,h:0.4,fontFace:FONT,fontSize:16,bold:true,color:INK});
   const qw=pr.filter(x=>x.c.effort==='Low').slice(0,6),top=pr.slice(0,3).filter(x=>!qw.includes(x));
   s.addText(top.concat(qw).slice(0,8).map(x=>({text:'#'+x.rank+'  '+x.c.id+'  '+ct(x.c)+'  ('+(S.owner[x.c.id]||T('toAssign'))+')',options:{bullet:true,breakLine:true}})),{x:6.9,y:1.65,w:6,h:5.2,fontFace:FONT,fontSize:12,color:INK,valign:'top',paraSpaceAfter:8});
+  // 7. Licences to secure
+  s=p.addSlide();frame(s,T('dLic'),T('dLicSub'));const ml=licToSecure(pr);
+  if(ml.length){const lr=[[T('cLic'),T('cIncluded'),T('cOpenCtl')].map(x=>({text:x,options:{bold:true,color:'FFFFFF',fill:{color:BRAND}}}))];
+    ml.forEach(m=>lr.push([{text:ln(m.k),options:{bold:true}},{text:linc(m.k),options:{color:MUTE}},{text:m.ids.length+'  ·  '+m.ids.slice(0,10).join(', ')+(m.ids.length>10?' …':'')}]));
+    s.addTable(lr,{x:0.5,y:1.4,w:12.3,colW:[2.8,4.6,4.9],fontFace:FONT,fontSize:11,color:INK,border:{type:'solid',pt:0.5,color:LINE},valign:'middle',rowH:0.5});}
+  else s.addText(T('dLicNone'),{x:0.5,y:1.6,w:12,h:0.5,fontFace:FONT,fontSize:16,color:'107C10'});
   const name='AGAF-steering-'+((org||'assessment').replace(/[^a-z0-9]+/gi,'-'))+'-'+(nm||today)+'.pptx';
   try{await p.writeFile({fileName:name});toast(T('deckDone'));}catch(e){toast(T('deckFail'));}
 }
 
 /* ================= Gaps / data / router ================= */
+function renderLic(){const m=S.meta;
+  $('licDetected').textContent=m.licDetectedAt?T('licDetectedTxt',{d:new Date(m.licDetectedAt).toLocaleDateString(loc())}):T('licManual');
+  const open=prioritized();
+  $('licTbl').innerHTML='<thead><tr><th>'+T('cOwned')+'</th><th>'+T('cLic')+'</th><th class="hide-sm">'+T('cIncluded')+'</th><th>'+T('cNeededBy')+'</th><th>'+T('cOpenCtl')+'</th></tr></thead><tbody>'+
+   LICORDER.map(k=>{const need=CONTROLS.filter(c=>(CLIC[c.id]||[]).includes(k)),op=open.filter(x=>(CLIC[x.c.id]||[]).includes(k)),xs=XCUT.filter(x=>(XLIC[x.id]||[]).includes(k));
+     return '<tr><td>'+(k==='FREE'?'✓':'<input type="checkbox" data-lic="'+k+'" aria-label="'+esc(ln(k))+'" '+(owns(k)?'checked':'')+'>')+'</td><td><b>'+esc(ln(k))+'</b>'+(!owns(k)&&op.length?' <span class="tag miss">'+T('licMissing')+'</span>':'')+'</td><td class="hide-sm" style="color:var(--text-2)">'+esc(linc(k))+'</td>'+
+       '<td><span class="id">'+need.map(c=>c.id).concat(xs.map(x=>x.id)).join(', ')+'</span></td><td>'+(op.length?op.map(x=>'<button type="button" class="btn link" data-open="'+x.c.id+'">'+x.c.id+'</button>').join(' '):'–')+'</td></tr>';}).join('')+'</tbody>';}
 function renderGaps(){$('gapList').innerHTML=GAPS.map(g=>{const so=SRC(g.s);return '<div class="gapitem" style="--c:'+so.c+'"><b>'+g.s+' '+esc(sn(so))+' · '+pn(g.p)+'</b>'+(inScope(g.s)?'':' <span class="tag">'+T('outScope')+'</span>')+'<p><b>'+T('cRisk')+COL().trimEnd()+'</b> '+esc(g[LANG][0])+'</p><p><b>→</b> '+esc(g[LANG][1])+'</p></div>';}).join('');
   $('xList').innerHTML=XCUT.map(x=>'<div class="xitem"><input type="checkbox" id="x-'+x.id+'" data-x="'+x.id+'" '+(S.x[x.id]?'checked':'')+'><label for="x-'+x.id+'"><b style="font-family:var(--mono);font-size:12px">'+x.id+'</b> '+esc(x[LANG])+'<small>'+T('reqLevel',{l:x.lvl})+(S.auto[x.id]?' · '+T('autoTag')+COL()+esc(S.auto[x.id].detail):'')+'</small></label></div>').join('');}
 function renderData(){$('orgIn').value=S.meta.org||'';const m=S.meta;$('metaTxt').textContent=(m.tenantName?T('metaTenant',{x:m.tenantName+(m.tenantId?' ('+m.tenantId+')':'')}):'')+(m.generatedAt?T('metaCollected',{x:new Date(m.generatedAt).toLocaleString(loc())}):'')+T('metaMode',{x:m.mode});}
-const VIEWS=['overview','controls','roadmap','gaps','data','about'];
+const VIEWS=['overview','controls','roadmap','licences','gaps','data','about'];
 function current(){const h=(location.hash||'').replace('#','');return VIEWS.includes(h)?h:'overview';}
 function route(){const v=current();VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('nav.side a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});render(v);window.scrollTo(0,0);}
-function render(v){renderHeader();({overview:renderOverview,controls:renderControls,roadmap:renderRoadmap,gaps:renderGaps,data:renderData,about:()=>{}})[v]();}
+function render(v){renderHeader();({overview:renderOverview,controls:renderControls,roadmap:renderRoadmap,licences:renderLic,gaps:renderGaps,data:renderData,about:()=>{}})[v]();}
 function rerender(){render(current());}
 function go(v){if(current()===v)route();else location.hash=v;}
 
 /* ================= Events ================= */
 window.addEventListener('hashchange',route);
-[['q','q'],['fPillar','p'],['fSource','s'],['fStatus','st'],['fRisk','risk'],['fLevel','lvl'],['fType','type'],['fRelease','rel']].forEach(([id,k])=>{$(id).addEventListener(id==='q'?'input':'change',e=>{F[k]=e.target.value.trim();renderControls();});});
-function clearF(){Object.assign(F,{q:'',p:'',s:'',st:'',risk:'',lvl:'',type:'',rel:''});syncFilters();renderControls();}
+[['q','q'],['fPillar','p'],['fSource','s'],['fStatus','st'],['fRisk','risk'],['fLevel','lvl'],['fType','type'],['fRelease','rel'],['fLic','lic']].forEach(([id,k])=>{$(id).addEventListener(id==='q'?'input':'change',e=>{F[k]=e.target.value.trim();renderControls();});});
+function clearF(){Object.assign(F,{q:'',p:'',s:'',st:'',risk:'',lvl:'',type:'',rel:'',lic:''});syncFilters();renderControls();}
 $('clear').onclick=clearF;
 document.addEventListener('click',e=>{const t=e.target;
   const lb=t.closest('[data-lang]');if(lb){LANG=lb.dataset.lang;try{localStorage.setItem('agaf:lang',LANG);}catch(x){}applyStatic();rerender();if(flyId)openFly(flyId);return;}
   if(t.closest('[data-deck]')){deck();return;}
+  const ps=t.closest('[data-preset]');if(ps){S.lic={};PRESETS[ps.dataset.preset].forEach(k=>{S.lic[k]=true;});edited();renderLic();return;}
   if(t.closest('[data-clear]')){clearF();return;}
   const so=t.closest('[data-sort]');if(so){const k=so.dataset.sort;if(F.sort===k)F.dir*=-1;else{F.sort=k;F.dir=1;}renderControls();return;}
   const seg=t.closest('.seg button');if(seg&&flyId){const s=seg.dataset.src,k=seg.dataset.st;S.res[flyId]=S.res[flyId]||{};if(S.res[flyId][s]===k)delete S.res[flyId][s];else S.res[flyId][s]=k;edited();
@@ -911,6 +975,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('fly').classLi
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.scope){S.scope[t.dataset.scope]=t.checked;edited();rerender();}
   if(t.dataset.x){S.x[t.dataset.x]=t.checked;edited();}
+  if(t.dataset.lic){S.lic[t.dataset.lic]=t.checked;edited();renderLic();}
   if(t.dataset.msdate){S.roadmap.ms[t.dataset.msdate].date=t.value;edited();renderRoadmap();}
   if(t.id==='rmStart'&&t.value){S.roadmap.start=t.value;edited();renderRoadmap();}
   if(t.id==='rmCad'){S.roadmap.cadence=+t.value;edited();renderRoadmap();}});
@@ -931,9 +996,9 @@ $('mOk').onclick=()=>{if(!ingest($('mText').value))$('mNote').textContent=T('not
 $('pasteBtn').onclick=()=>modal(T('pasteTitle'),T('pasteNote'),'',true);
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{if(!ingest(t))toast(T('notAgaf'));});});
 const fname=ext=>'agaf-'+((S.meta.org||S.meta.tenantName||'assessment').replace(/[^a-z0-9]+/gi,'-').toLowerCase())+'-'+iso(new Date())+'.'+ext;
-function csv(){const rows=[[T('cPrio'),'Control','Pillar','Level','Risk','User impact','Effort','Automated','Preview','Source','Result','Owner','Control text','Evidence','Notes']];
+function csv(){const rows=[[T('cPrio'),'Control','Pillar','Level','Risk','User impact','Effort','Automated','Preview','Source','Result','Owner','Licences','Missing licences','Control text','Evidence','Notes']];
   const rank=Object.fromEntries(prioritized().map(x=>[x.c.id,x.rank]));
-  CONTROLS.forEach(c=>c.src.forEach(s=>rows.push([rank[c.id]||'',c.id,pn(c.p),c.lvl,hml(c.risk),hml(c.impact),hml(c.effort),c.auto?'Yes':'No',cprev(c),s,stn(statusOf(c,s)),S.owner[c.id]||'',ct(c),cev(c),S.notes[c.id]||''])));
+  CONTROLS.forEach(c=>c.src.forEach(s=>rows.push([rank[c.id]||'',c.id,pn(c.p),c.lvl,hml(c.risk),hml(c.impact),hml(c.effort),c.auto?'Yes':'No',cprev(c),s,stn(statusOf(c,s)),S.owner[c.id]||'',(CLIC[c.id]||[]).map(ln).join('; '),missingLic(c).map(ln).join('; '),ct(c),cev(c),S.notes[c.id]||''])));
   return '﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');}
 $('dlJson').onclick=()=>download(fname('json'),JSON.stringify(S,null,1),'application/json');$('cpJson').onclick=()=>copy(JSON.stringify(S,null,1),'JSON');
 $('dlCsv').onclick=()=>download(fname('csv'),csv(),'text/csv');$('cpCsv').onclick=()=>copy(csv(),'CSV');

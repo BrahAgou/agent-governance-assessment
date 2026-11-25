@@ -26,6 +26,7 @@ Guiding principle: **one identity per agent, one owner per agent, a risk score t
   - Controls: all 48 controls with filters (pillar, source, status, risk, level, automated or manual, GA or preview). Select a control to record results, owner and notes.
   - Roadmap: four milestones (Visibility, Control, Adaptive, Optimized) on a timeline, the list of **what is left, ranked by priority** (risk, then milestone, then effort), a meeting cadence and a **one-click meeting brief** in Markdown.
   - **Steering deck**: one click generates a PowerPoint (.pptx) with where you stand, what is left by priority, the timeline, the current milestone, and decisions and next steps.
+  - **Licences**: each control shows the licences it needs (Entra ID P1/P2, Agent 365, Entra Internet Access, Defender for Endpoint P2, Purview Suite, Azure consumption…). Tick what you own, or use a quick set (M365 E3, E5, E5 + Agent 365, E7): controls that need a missing licence are flagged, filterable, and listed in the brief and the deck.
   - **English and French**: switch language from the top bar. The brief and the deck follow the selected language.
   - Gaps & prerequisites: pairs with no native control and their compensating controls.
   - Import & export: JSON and CSV.
@@ -130,6 +131,20 @@ Results: **Passed**, **Partial**, **Failed**, **Investigate** (data found, human
 ## Preview features
 
 Some controls depend on capabilities in public or private preview as of Microsoft Ignite 2026 (November 2026): Dynamic Agent Risk, MCP firewall, Agent ID for local agents, local agent governance, risk-based Conditional Access for agents, Agent 365 Cost Management, Action Center. They carry a **PREVIEW** tag in the report. Graph endpoints for agents evolve quickly: if a check returns *Investigate* with an API error, please open an issue.
+
+## Licences
+
+The module pre-fills the Licences view from the tenant's subscribed SKUs (`v1.0/subscribedSkus`, best effort). Azure consumption and Microsoft Sentinel cannot be detected and stay unticked.
+
+Key rules as published by Microsoft in November 2026:
+
+- Entra Agent ID itself is available to every Entra tenant.
+- Conditional Access for agents needs Microsoft Agent 365 with at least Entra ID P1 or Microsoft 365 E3, or Microsoft 365 E7.
+- ID Protection for agents needs Entra ID P2 during preview.
+- Local agent discovery needs Defender for Endpoint Plan 2; runtime protection is also licensed through Microsoft 365 E5, Agent 365 or E7.
+- Agent 365 is a per-user add-on; its prerequisite is Microsoft 365 E5, E3 with the Defender and Purview suites, or Business Premium. Microsoft 365 E7 includes Microsoft 365 E5, Microsoft 365 Copilot, Entra Suite and Agent 365.
+
+Check your own agreement: bundles change, and preview features can change licence before general availability.
 
 ## Priority order
 

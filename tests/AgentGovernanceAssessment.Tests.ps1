@@ -10,6 +10,9 @@ Describe 'Catalog' {
         $catalog.Count | Should -Be 48
         ($catalog.id | Sort-Object -Unique).Count | Should -Be 48
     }
+    It 'lists licences for every control' {
+        $catalog | ForEach-Object { @($_.licences).Count | Should -BeGreaterThan 0 }
+    }
     It 'uses known pillars, levels and sources' {
         $catalog.pillar | Sort-Object -Unique | Should -Be @('Access', 'Cost', 'Data', 'Detection', 'Guardrails', 'Identity', 'Inventory', 'Network')
         $catalog | ForEach-Object { $_.level | Should -BeIn 1, 2, 3, 4 }

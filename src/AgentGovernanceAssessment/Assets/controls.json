@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.2.0",
   "controls": [
     {
       "id": "INV-01",
@@ -17,7 +17,10 @@
       "risk": "High",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "INV-02",
@@ -32,7 +35,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "INV-03",
@@ -47,7 +53,10 @@
       "risk": "High",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Defender for Endpoint P2"
+      ]
     },
     {
       "id": "INV-04",
@@ -65,7 +74,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "INV-05",
@@ -82,7 +94,10 @@
       "risk": "Medium",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "INV-06",
@@ -100,7 +115,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "IDN-01",
@@ -117,7 +135,10 @@
       "risk": "High",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "No extra licence"
+      ]
     },
     {
       "id": "IDN-02",
@@ -132,7 +153,11 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "No extra licence",
+        "Copilot Studio / Power Platform"
+      ]
     },
     {
       "id": "IDN-03",
@@ -148,7 +173,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "No extra licence"
+      ]
     },
     {
       "id": "IDN-04",
@@ -164,7 +192,10 @@
       "risk": "High",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "No extra licence"
+      ]
     },
     {
       "id": "IDN-05",
@@ -181,7 +212,11 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Microsoft Agent 365",
+        "Entra ID Governance"
+      ]
     },
     {
       "id": "IDN-06",
@@ -196,7 +231,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "ACC-01",
@@ -213,7 +251,11 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Microsoft Agent 365",
+        "Entra ID P1"
+      ]
     },
     {
       "id": "ACC-02",
@@ -230,7 +272,10 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Entra ID P1"
+      ]
     },
     {
       "id": "ACC-03",
@@ -247,7 +292,11 @@
       "risk": "High",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Microsoft Agent 365",
+        "Entra ID P2"
+      ]
     },
     {
       "id": "ACC-04",
@@ -264,7 +313,10 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "No extra licence"
+      ]
     },
     {
       "id": "ACC-05",
@@ -279,7 +331,10 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "Low",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "No extra licence"
+      ]
     },
     {
       "id": "ACC-06",
@@ -294,7 +349,11 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Defender for Endpoint P2",
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "GRD-01",
@@ -309,7 +368,10 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "High",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Copilot Studio / Power Platform"
+      ]
     },
     {
       "id": "GRD-02",
@@ -324,7 +386,10 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Copilot Studio / Power Platform"
+      ]
     },
     {
       "id": "GRD-03",
@@ -339,7 +404,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Azure consumption"
+      ]
     },
     {
       "id": "GRD-04",
@@ -354,7 +422,10 @@
       "risk": "High",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Azure consumption"
+      ]
     },
     {
       "id": "GRD-05",
@@ -369,7 +440,11 @@
       "risk": "Medium",
       "userImpact": "High",
       "effort": "High",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Intune Plan 1",
+        "Defender for Endpoint P2"
+      ]
     },
     {
       "id": "GRD-06",
@@ -387,7 +462,10 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "No extra licence"
+      ]
     },
     {
       "id": "NET-01",
@@ -403,7 +481,11 @@
       "risk": "Medium",
       "userImpact": "Medium",
       "effort": "High",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Entra Internet Access",
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "NET-02",
@@ -420,7 +502,11 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Entra Internet Access",
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "NET-03",
@@ -436,7 +522,10 @@
       "risk": "Medium",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Entra Internet Access"
+      ]
     },
     {
       "id": "NET-04",
@@ -451,7 +540,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Azure consumption"
+      ]
     },
     {
       "id": "NET-05",
@@ -466,7 +558,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Copilot Studio / Power Platform"
+      ]
     },
     {
       "id": "NET-06",
@@ -482,7 +577,10 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Azure consumption"
+      ]
     },
     {
       "id": "DAT-01",
@@ -497,7 +595,11 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Purview Suite (E5 Compliance)",
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "DAT-02",
@@ -513,7 +615,10 @@
       "risk": "High",
       "userImpact": "Medium",
       "effort": "High",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Purview Suite (E5 Compliance)"
+      ]
     },
     {
       "id": "DAT-03",
@@ -528,7 +633,11 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Purview Suite (E5 Compliance)",
+        "Azure consumption"
+      ]
     },
     {
       "id": "DAT-04",
@@ -545,7 +654,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Purview Suite (E5 Compliance)"
+      ]
     },
     {
       "id": "DAT-05",
@@ -560,7 +672,10 @@
       "risk": "High",
       "userImpact": "High",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Purview Suite (E5 Compliance)"
+      ]
     },
     {
       "id": "DAT-06",
@@ -577,7 +692,10 @@
       "risk": "Low",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Purview Suite (E5 Compliance)"
+      ]
     },
     {
       "id": "DET-01",
@@ -595,7 +713,11 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Entra ID P1",
+        "Microsoft Sentinel"
+      ]
     },
     {
       "id": "DET-02",
@@ -612,7 +734,11 @@
       "risk": "High",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Entra ID P2",
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "DET-03",
@@ -627,7 +753,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Defender for Endpoint P2"
+      ]
     },
     {
       "id": "DET-04",
@@ -642,7 +771,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Azure consumption"
+      ]
     },
     {
       "id": "DET-05",
@@ -658,7 +790,10 @@
       "risk": "Medium",
       "userImpact": "Medium",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Defender for Cloud Apps"
+      ]
     },
     {
       "id": "DET-06",
@@ -676,7 +811,10 @@
       "risk": "Medium",
       "userImpact": "Medium",
       "effort": "High",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Microsoft Sentinel"
+      ]
     },
     {
       "id": "CST-01",
@@ -691,7 +829,10 @@
       "risk": "Low",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Copilot Studio / Power Platform"
+      ]
     },
     {
       "id": "CST-02",
@@ -706,7 +847,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Azure consumption"
+      ]
     },
     {
       "id": "CST-03",
@@ -721,7 +865,10 @@
       "risk": "Low",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "CST-04",
@@ -738,7 +885,10 @@
       "risk": "Low",
       "userImpact": "Low",
       "effort": "High",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "No extra licence"
+      ]
     },
     {
       "id": "CST-05",
@@ -755,7 +905,10 @@
       "risk": "Low",
       "userImpact": "Low",
       "effort": "Medium",
-      "automated": false
+      "automated": false,
+      "licences": [
+        "Microsoft Agent 365"
+      ]
     },
     {
       "id": "CST-06",
@@ -771,7 +924,10 @@
       "risk": "Medium",
       "userImpact": "Low",
       "effort": "Low",
-      "automated": true
+      "automated": true,
+      "licences": [
+        "Azure consumption"
+      ]
     }
   ]
 }

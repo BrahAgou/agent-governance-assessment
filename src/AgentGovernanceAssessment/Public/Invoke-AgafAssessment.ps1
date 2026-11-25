@@ -11,7 +11,7 @@ function Get-AgafControl {
     $items = $catalog.controls | ForEach-Object {
         [pscustomobject]@{
             Id = $_.id; Pillar = $_.pillar; Level = $_.level; Sources = ($_.sources -join ' '); Risk = $_.risk
-            UserImpact = $_.userImpact; Effort = $_.effort; Automated = $_.automated; Preview = $_.preview; Title = $_.title; Evidence = $_.evidence
+            UserImpact = $_.userImpact; Effort = $_.effort; Automated = $_.automated; Preview = $_.preview; Licences = ($_.licences -join ', '); Title = $_.title; Evidence = $_.evidence
         }
     }
     if ($Id) { $items = $items | Where-Object Id -eq $Id }
@@ -73,7 +73,7 @@ function Invoke-AgafAssessment {
     }
     if ($PreviousResults) {
         $prev = Get-Content -Raw -Path $PreviousResults | ConvertFrom-Json -AsHashtable
-        foreach ($k in 'scope', 'res', 'notes', 'owner', 'x', 'roadmap') { if ($prev.ContainsKey($k) -and $prev[$k]) { $state[$k] = $prev[$k] } }
+        foreach ($k in 'scope', 'res', 'notes', 'owner', 'x', 'roadmap', 'lic') { if ($prev.ContainsKey($k) -and $prev[$k]) { $state[$k] = $prev[$k] } }
         if (-not $Organization -and $prev.meta -and $prev.meta.org) { $orgLabel = $prev.meta.org }
     }
     $state.meta = [ordered]@{
@@ -85,6 +85,16 @@ function Invoke-AgafAssessment {
         mode        = 'tenant'
         account     = (Get-MgContext).Account
     }
+
+    # Licences: pre-fill from subscribed SKUs, keep what the assessor ticked before
+    if (-not $state.Contains('lic') -or -not $state['lic']) { $state['lic'] = [ordered]@{} }
+    try {
+        $lic = Get-AgafLicence
+        foreach ($k in $lic.Owned.Keys) { $state['lic'][$k] = $true }
+        $state.meta.licDetectedAt = (Get-Date).ToUniversalTime().ToString('o')
+        $state.meta.licEvidence = $lic.Evidence
+    }
+    catch { Write-Warning "Licences not detected: $($_.Exception.Message)" }
 
     $summary = [System.Collections.Generic.List[object]]::new()
     $i = 0
