@@ -65,7 +65,7 @@ nav.side a[aria-current="page"]::before{content:"";position:absolute;left:0;top:
 nav.side .grp{font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;padding:14px 12px 4px;font-weight:600}
 nav.side svg{width:16px;height:16px;flex:none}
 main{padding:24px 28px 64px;min-width:0}
-.view{display:none;flex-direction:column;gap:20px;max-width:1280px}
+.view{display:none;flex-direction:column;gap:20px;width:100%;max-width:2400px}
 .view.on{display:flex}
 .ph h1{font-size:24px}
 .ph p{margin:4px 0 0;color:var(--text-2);max-width:80ch}
@@ -124,9 +124,9 @@ main{padding:24px 28px 64px;min-width:0}
 .legend i{width:10px;height:10px;border-radius:2px;background:var(--c)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
-table.heat{border-collapse:separate;border-spacing:3px;min-width:540px;font-size:13px}
+table.heat{border-collapse:separate;border-spacing:3px;min-width:440px;font-size:13px;table-layout:fixed}
 .heat th{font-weight:600;color:var(--text-2);text-align:left;padding:4px 6px;white-space:nowrap}
-.heat th.col{text-align:center;border-bottom:2px solid var(--c)}
+.heat th.col{text-align:center;border-bottom:2px solid var(--c);white-space:normal;line-height:1.25;font-size:12px;vertical-align:bottom}
 .heat td{border-radius:4px;text-align:center;padding:8px 4px;font-variant-numeric:tabular-nums;font-weight:600;cursor:pointer;color:#fff;border:1px solid transparent}
 .heat td:hover{border-color:var(--text)}
 .heat td.empty{background:var(--surface-2);color:var(--text-3);font-weight:400}
@@ -246,6 +246,74 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
   .tl .ms{width:84px}
   .tl .ms .lab{font-size:11px}
 }
+/* ---------- responsive layouts ---------- */
+.appbar .name .short{display:none}
+.ovwide{display:grid;gap:16px;grid-template-columns:minmax(300px,400px) minmax(0,1fr)}
+.ovwide > *{min-width:0}
+.ovwide .focus{grid-column:1/-1}
+.rmwide{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.rmwide > *{min-width:0}
+.halves{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tlv{display:none;list-style:none;margin:12px 0 0;padding:0 0 0 18px;border-left:3px solid var(--stroke);position:relative}
+.tlv li{position:relative;padding:0 0 16px 14px}
+.tlv li::before{content:"";position:absolute;left:-27px;top:3px;width:14px;height:14px;transform:rotate(45deg);background:var(--c);border:2px solid var(--surface)}
+.tlv li.today::before{background:var(--fail);width:10px;height:10px;left:-25px;top:5px;border-radius:50%;transform:none}
+.tlv li.today{color:var(--fail);font-weight:700;font-size:12px;padding-bottom:12px}
+.tlv .r1{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.tlv .r2{color:var(--text-2);font-size:12px;margin-top:2px}
+.tlv .meter{margin-top:6px}
+/* Large screens: use the width, then scale up */
+@media (min-width:1700px){
+  .ovwide{grid-template-columns:minmax(320px,420px) minmax(420px,1fr) minmax(560px,1.35fr)}
+  .ovwide .focus{grid-column:auto}
+  .rmwide{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+  .rmwide .mscards{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1.4fr repeat(4,1fr)}
+  .tl{height:160px}
+}
+@media (min-width:2300px){
+  .rmwide .mscards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rmwide{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+}
+@media (min-width:2000px){ html{zoom:1.12} }
+@media (min-width:2800px){ html{zoom:1.3} }
+/* Phones */
+@media (max-width:640px){
+  .appbar{gap:8px;padding:0 10px}
+  .appbar .name .full{display:none}
+  .appbar .name .short{display:inline}
+  .iconbtn{padding:0 8px}
+  .halves{grid-template-columns:1fr}
+  .ovwide{grid-template-columns:1fr}
+  .ph h1{font-size:21px}
+  .card{padding:14px}
+  .banner .btn,.settings .btn,.actions-row .btn{width:100%;justify-content:center}
+  .settings{gap:12px}
+  .settings .field{flex:1 1 45%}
+  .toolbar .search{flex:1 1 100%}
+  .toolbar .sel{flex:1 1 45%;min-width:0}
+  .count{margin-left:0;width:100%}
+  .tl{display:none}
+  .tlv{display:block}
+  table.heat{min-width:0;font-size:12px;border-spacing:2px}
+  .heat td{padding:7px 2px}
+  .heat th{padding:4px 3px}
+  /* tables become stacked cards */
+  .tbl thead{display:none}
+  .tbl tbody,.tbl tr{display:block}
+  .tbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 14px;border-bottom:1px solid var(--stroke)}
+  .tbl td{border:none;padding:0}
+  .tbl td.main{flex:1 1 100%}
+  .tbl td.rank{flex:0 0 auto;font-size:15px}
+  .tbl td.rank + td.main{flex:1 1 calc(100% - 40px)}
+  .tbl td.empty-st{flex:1 1 100%}
+  .lictbl td{flex:1 1 100%}
+  .lictbl td:first-child{flex:0 0 auto}
+  .lictbl td:nth-child(2){flex:1 1 calc(100% - 40px)}
+  .mscard .row .field{flex:1 1 100%}
+  .modal .box{padding:14px}
+}
+@media (max-width:420px){ .sources{grid-template-columns:1fr} .kpis{grid-template-columns:1fr 1fr} .langsw button{padding:0 7px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .langsw{display:inline-flex;border:1px solid rgba(255,255,255,.3);border-radius:4px;overflow:hidden}
 .langsw button{background:transparent;border:none;color:#fff;font-size:12px;font-weight:600;padding:0 9px;height:28px;cursor:pointer;opacity:.7}
@@ -258,7 +326,7 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
 
 <header class="appbar">
   <span class="logo" aria-hidden="true"><i style="background:#a98af0"></i><i style="background:#4fb2ea"></i><i style="background:#e8b339"></i><i style="background:#ef7cc0"></i></span>
-  <span class="name">Agent Governance Assessment</span>
+  <span class="name"><span class="full">Agent Governance Assessment</span><span class="short">AGAF</span></span>
   <span class="ed" data-i18n="edition"></span>
   <span class="sp"></span>
   <span class="tenant" id="tenantLbl"></span>
@@ -290,18 +358,18 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
   <div class="actions-row"><button class="btn primary" type="button" data-deck="1" data-i18n="deckBtn"></button><button class="btn" type="button" id="briefOv" data-i18n="briefBtn"></button></div>
   <div class="grid kpis" id="kpis"></div>
   <div class="grid sources" id="srcCards"></div>
-  <div class="grid two">
+  <div class="ovwide">
     <div class="card"><h2 data-i18n="radarTitle"></h2><p class="sub" data-i18n="radarSub"></p>
       <svg id="radar" viewBox="0 0 380 350" role="img" aria-label="Radar"></svg>
       <div class="legend" id="radarLegend"></div></div>
     <div class="card"><h2 data-i18n="heatTitle"></h2><p class="sub" data-i18n="heatSub"></p>
       <div class="scroll"><table class="heat" id="heat"></table></div>
       <div class="legend" style="margin-top:10px"><span><i style="--c:var(--heat-2)"></i>80 – 100</span><span><i style="--c:var(--heat-1)"></i>50 – 79</span><span><i style="--c:var(--heat-0)"></i>0 – 49</span><span><i style="--c:var(--surface-2);border:1px solid var(--stroke-2)"></i><span data-i18n="notAssessed"></span></span></div></div>
-  </div>
-  <div class="card">
+    <div class="card focus">
     <h2 data-i18n="focusTitle"></h2>
     <p class="sub" data-i18n="focusSub"></p>
     <div class="scroll"><table class="tbl" id="focus"></table></div>
+  </div>
   </div>
 </section>
 
@@ -337,9 +405,12 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
       <button class="btn primary" type="button" data-deck="1" data-i18n="deckBtn"></button>
     </div>
     <div class="tl" id="tl" aria-label="Timeline"></div>
+    <ol class="tlv" id="tlv" aria-label="Timeline"></ol>
   </div>
-  <div class="card"><h2 data-i18n="todoTitle"></h2><p class="sub" data-i18n="todoSub"></p><div class="scroll"><table class="tbl" id="todo"></table></div></div>
-  <div class="grid mscards" id="msCards"></div>
+  <div class="rmwide">
+    <div class="card"><h2 data-i18n="todoTitle"></h2><p class="sub" data-i18n="todoSub"></p><div class="scroll"><table class="tbl" id="todo"></table></div></div>
+    <div class="grid mscards" id="msCards"></div>
+  </div>
 </section>
 
 <section class="view" id="v-licences">
@@ -352,7 +423,7 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
 
 <section class="view" id="v-gaps">
   <div class="ph"><h1 data-i18n="navGaps"></h1><p data-i18n="gapsIntro"></p></div>
-  <div class="grid two" style="grid-template-columns:1fr 1fr">
+  <div class="grid halves">
     <div class="card"><h2 data-i18n="gapsTitle"></h2><p class="sub" data-i18n="gapsSub"></p><div id="gapList"></div></div>
     <div class="card"><h2 data-i18n="xTitle"></h2><p class="sub" data-i18n="xSub"></p><div id="xList"></div></div>
   </div>
@@ -360,7 +431,7 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
 
 <section class="view" id="v-data">
   <div class="ph"><h1 data-i18n="navData"></h1><p data-i18n="dataIntro"></p></div>
-  <div class="grid two" style="grid-template-columns:1fr 1fr">
+  <div class="grid halves">
     <div class="card"><h2 data-i18n="loadTitle"></h2><p class="sub" data-i18n="loadSub"></p>
       <div class="toolbar"><input type="file" id="file" accept=".json,application/json" aria-label="File"><button class="btn" id="pasteBtn" type="button" data-i18n="pasteJson"></button></div></div>
     <div class="card"><h2 data-i18n="exportTitle"></h2><p class="sub" data-i18n="exportSub"></p>
@@ -391,7 +462,7 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
 
 <script>
 'use strict';
-const VERSION='1.2.0';
+const VERSION='1.2.1';
 /* ================= i18n ================= */
 const D={
 en:{edition:'Community edition',theme:'Theme',grpReport:'Report',grpAssess:'Assessment',navOverview:'Overview',navControls:'Controls',navRoadmap:'Roadmap',navGaps:'Gaps & prerequisites',navData:'Import & export',navAbout:'About',navLic:'Licences',licIntro:'Licences each control depends on. Tick the ones your organization owns: controls that need a licence you do not have are flagged, and the brief and deck list what to secure.',licOwnTitle:'Licences you own',licPresets:'Quick set:',licClear:'Clear',licDetectedTxt:'Pre-filled from the tenant subscriptions on {d}. Review before relying on it.',licManual:'Tick what you own, or use a quick set.',cLic:'Licence',cIncluded:'Included in',cOwned:'Owned',cNeededBy:'Needed by',cOpenCtl:'Open controls',allLic:'All licences',licMissingOnly:'Licence missing',licMissing:'Missing licence',licNone:'No extra licence',licDisclaimer:'Licensing as published by Microsoft in November 2026 (Microsoft Learn, licensing pages). Check your agreement: bundles and prerequisites change, and preview features can change licence before GA.',bLic:'Licences to secure',dLic:'Licences to secure',dLicSub:'Licences required by open controls that are not ticked as owned',dLicNone:'All licences needed by open controls are owned.',
@@ -745,7 +816,7 @@ function renderHeat(){let h='<thead><tr><th></th>'+SOURCES.map(s=>'<th class="co
 function renderFocus(){const rows=prioritized().filter(x=>['fail','partial'].includes(ctrlStatus(x.c))).slice(0,10);
   if(!rows.length){$('focus').innerHTML='<tbody><tr><td class="empty-st">'+T('noFocus')+'</td></tr></tbody>';return;}
   $('focus').innerHTML='<thead><tr><th>'+T('cControl')+'</th><th>'+T('cRisk')+'</th><th>'+T('cStatus')+'</th><th class="hide-sm">'+T('cEffort')+'</th><th class="hide-sm">'+T('cSources')+'</th><th class="hide-sm">'+T('cMilestone')+'</th></tr></thead><tbody>'+
-    rows.map(({c})=>'<tr data-id="'+c.id+'" tabindex="0"><td><div class="t">'+esc(ct(c))+'</div><div class="meta"><span class="id">'+c.id+'</span>'+(c.risk==='High'&&c.effort==='Low'?'<span class="tag auto">'+T('quickWin')+'</span>':'')+(c.prev?'<span class="tag prev">'+T('preview')+'</span>':'')+'</div></td><td>'+riskEl(c.risk)+'</td><td>'+pill(ctrlStatus(c))+'</td><td class="hide-sm">'+hml(c.effort)+'</td><td class="hide-sm">'+dots(c)+'</td><td class="hide-sm">M'+c.lvl+' · '+mn(MILESTONES[c.lvl-1])+'</td></tr>').join('')+'</tbody>';}
+    rows.map(({c})=>'<tr data-id="'+c.id+'" tabindex="0"><td class="main"><div class="t">'+esc(ct(c))+'</div><div class="meta"><span class="id">'+c.id+'</span>'+(c.risk==='High'&&c.effort==='Low'?'<span class="tag auto">'+T('quickWin')+'</span>':'')+(c.prev?'<span class="tag prev">'+T('preview')+'</span>':'')+'</div></td><td>'+riskEl(c.risk)+'</td><td>'+pill(ctrlStatus(c))+'</td><td class="hide-sm">'+hml(c.effort)+'</td><td class="hide-sm">'+dots(c)+'</td><td class="hide-sm">M'+c.lvl+' · '+mn(MILESTONES[c.lvl-1])+'</td></tr>').join('')+'</tbody>';}
 
 const F={q:'',p:'',s:'',st:'',risk:'',lvl:'',type:'',rel:'',lic:'',sort:'pillar',dir:1};
 function opts(id,label,items){$(id).innerHTML='<option value="">'+label+'</option>'+items.map(i=>'<option value="'+i[0]+'">'+esc(i[1])+'</option>').join('');}
@@ -765,7 +836,7 @@ function renderControls(){const rows=CONTROLS.filter(match),key=SORTS[F.sort];ro
   $('count').textContent=T('ofControls',{a:rows.length,b:CONTROLS.length});
   if(!rows.length){$('ctl').innerHTML='<tbody><tr><td class="empty-st">'+T('noMatch')+' <button class="btn link" type="button" data-clear="1">'+T('clearFilters')+'</button></td></tr></tbody>';return;}
   $('ctl').innerHTML='<thead><tr>'+th('pillar',T('cControl'))+th('risk',T('cRisk'))+th('status',T('cStatus'))+th('impact',T('cImpact'),'hide-sm')+th('effort',T('cEffort'),'hide-sm')+'<th class="hide-sm">'+T('cSources')+'</th></tr></thead><tbody>'+
-    rows.map(c=>'<tr data-id="'+c.id+'" tabindex="0"><td><div class="t">'+esc(ct(c))+'</div><div class="meta"><span class="id">'+c.id+'</span><span class="tag">'+pn(c.p)+'</span><span class="tag">L'+c.lvl+'</span>'+(c.auto?'<span class="tag auto">'+T('auto')+'</span>':'')+(c.prev?'<span class="tag prev">'+T('preview')+'</span>':'')+licTags(c)+'</div></td>'+
+    rows.map(c=>'<tr data-id="'+c.id+'" tabindex="0"><td class="main"><div class="t">'+esc(ct(c))+'</div><div class="meta"><span class="id">'+c.id+'</span><span class="tag">'+pn(c.p)+'</span><span class="tag">L'+c.lvl+'</span>'+(c.auto?'<span class="tag auto">'+T('auto')+'</span>':'')+(c.prev?'<span class="tag prev">'+T('preview')+'</span>':'')+licTags(c)+'</div></td>'+
       '<td>'+riskEl(c.risk)+'</td><td>'+pill(ctrlStatus(c))+'</td><td class="hide-sm">'+hml(c.impact)+'</td><td class="hide-sm">'+hml(c.effort)+'</td><td class="hide-sm">'+dots(c)+'</td></tr>').join('')+'</tbody>';}
 
 let flyId=null;
@@ -805,9 +876,15 @@ function renderRoadmap(){const R=S.roadmap;$('rmStart').value=R.start;$('rmCad')
   MILESTONES.forEach(m=>{const info=msItems(m);h+='<div class="ms" style="left:'+pos(R.ms[m.id].date)+'%;--c:'+m.c+'"><span class="lab">'+m.id+' · '+mn(m)+'</span><span class="d">'+fmt(R.ms[m.id].date)+'</span><span class="gem"></span><span class="pc">'+info.pct+'%</span></div>';});
   if(today>=R.start&&today<=iso(new Date(t1)))h+='<span class="today" style="left:'+pos(today)+'%"><span>'+T('today')+'</span></span>';
   $('tl').innerHTML=h;
+  let v='',todayPut=false;const nmv=nextMeeting();
+  MILESTONES.forEach(m=>{const d=R.ms[m.id].date,info=msItems(m),st=msState(m,info);
+    if(!todayPut&&today<d){v+='<li class="today">'+T('today')+' · '+fmt(today)+(nmv?' · '+T('rmNext')+COL()+fmt(nmv):'')+'</li>';todayPut=true;}
+    v+='<li style="--c:'+m.c+'"><div class="r1"><span>'+m.id+' · '+mn(m)+'</span><span style="color:'+st.c+'">'+info.pct+'% · '+T(st.k)+'</span></div><div class="r2">'+fmt(d)+(R.ms[m.id].owner?' · '+esc(R.ms[m.id].owner):'')+'</div><div class="meter" style="--c:'+m.c+'"><span style="width:'+info.pct+'%"></span></div></li>';});
+  if(!todayPut)v+='<li class="today">'+T('today')+' · '+fmt(today)+'</li>';
+  $('tlv').innerHTML=v;
   const pr=prioritized();
   $('todo').innerHTML=pr.length?'<thead><tr><th>#</th><th>'+T('cControl')+'</th><th>'+T('cRisk')+'</th><th>'+T('cStatus')+'</th><th class="hide-sm">'+T('cEffort')+'</th><th class="hide-sm">'+T('cOpenOn')+'</th><th class="hide-sm">'+T('cOwner')+'</th><th class="hide-sm">'+T('cMilestone')+'</th></tr></thead><tbody>'+
-    pr.map(x=>'<tr data-id="'+x.c.id+'" tabindex="0"><td style="font-variant-numeric:tabular-nums;font-weight:700">'+x.rank+'</td><td><div class="t">'+esc(ct(x.c))+'</div><div class="meta"><span class="id">'+x.c.id+'</span>'+(x.c.prev?'<span class="tag prev">'+T('preview')+'</span>':'')+'</div></td><td>'+riskEl(x.c.risk)+'</td><td>'+pill(ctrlStatus(x.c))+'</td><td class="hide-sm">'+hml(x.c.effort)+'</td><td class="hide-sm">'+x.open.join(' ')+'</td><td class="hide-sm">'+esc(S.owner[x.c.id]||'–')+'</td><td class="hide-sm">M'+x.c.lvl+'</td></tr>').join('')+'</tbody>'
+    pr.map(x=>'<tr data-id="'+x.c.id+'" tabindex="0"><td class="rank" style="font-variant-numeric:tabular-nums;font-weight:700">'+x.rank+'</td><td class="main"><div class="t">'+esc(ct(x.c))+'</div><div class="meta"><span class="id">'+x.c.id+'</span>'+(x.c.prev?'<span class="tag prev">'+T('preview')+'</span>':'')+'</div></td><td>'+riskEl(x.c.risk)+'</td><td>'+pill(ctrlStatus(x.c))+'</td><td class="hide-sm">'+hml(x.c.effort)+'</td><td class="hide-sm">'+x.open.join(' ')+'</td><td class="hide-sm">'+esc(S.owner[x.c.id]||'–')+'</td><td class="hide-sm">M'+x.c.lvl+'</td></tr>').join('')+'</tbody>'
     :'<tbody><tr><td class="empty-st">'+T('allDone')+'</td></tr></tbody>';
   $('msCards').innerHTML=MILESTONES.map(m=>{const info=msItems(m),st=msState(m,info),ms=R.ms[m.id];const list=pr.filter(x=>x.c.lvl===m.lvl);const xo=info.x.filter(z=>!S.x[z.id]);
     return '<div class="card mscard" style="--c:'+m.c+'"><div class="hd"><div><h2>'+m.id+' · '+mn(m)+' ('+T('level')+' '+m.lvl+')</h2><p class="sub" style="margin:2px 0 0">'+mg(m)+'</p></div><span class="state" style="color:'+st.c+'">'+T(st.k)+'</span></div>'+

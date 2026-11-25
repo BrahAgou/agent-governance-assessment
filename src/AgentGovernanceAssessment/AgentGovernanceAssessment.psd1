@@ -1,6 +1,6 @@
 @{
     RootModule           = 'AgentGovernanceAssessment.psm1'
-    ModuleVersion        = '1.2.0'
+    ModuleVersion        = '1.2.1'
     GUID                 = '6f3c2d4e-8a51-4b7e-9c0d-2a7f5e1b3c90'
     Author               = 'Brahim Agourram'
     CompanyName          = 'Community'
