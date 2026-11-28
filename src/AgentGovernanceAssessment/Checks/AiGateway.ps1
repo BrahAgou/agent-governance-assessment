@@ -3,11 +3,8 @@ function Invoke-AgafArmRequest {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Uri, [switch]$Single)
     if ($Uri -notmatch '^https://') { $Uri = "https://management.azure.com/$($Uri.TrimStart('/'))" }
-    if (-not $script:AgafCache.ContainsKey('armToken')) {
-        $tok = Get-AzAccessToken -ResourceUrl 'https://management.azure.com' -ErrorAction Stop
-        $script:AgafCache['armToken'] = if ($tok.Token -is [securestring]) { ConvertFrom-SecureString $tok.Token -AsPlainText } else { $tok.Token }
-    }
-    $headers = @{ Authorization = "Bearer $($script:AgafCache['armToken'])" }
+    $token = Get-AgafArmToken -TenantId $script:AgafIsolated['azureTenant'] -UseDeviceCode:([bool]$script:AgafIsolated['azureDeviceCode'])
+    $headers = @{ Authorization = "Bearer $token" }
     Write-Verbose "ARM GET $Uri"
     $resp = Invoke-RestMethod -Uri $Uri -Headers $headers -ErrorAction Stop
     if ($Single) { return $resp }

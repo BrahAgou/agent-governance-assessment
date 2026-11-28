@@ -4,6 +4,8 @@ function Connect-AgafAssessment {
         Connects to Microsoft Graph (and optionally Exchange Online, Purview and Azure) with read-only permissions.
     .DESCRIPTION
         Signs in with delegated, read-only scopes. A Global Reader account is enough for the Graph checks.
+        Microsoft Graph stays in the current session. Exchange Online, Purview and Azure are read in separate,
+        clean PowerShell processes, because their modules and the Graph module cannot share a process.
         Optional switches add services needed by some checks:
           -IncludeExchange : AUD-01 (unified audit log), needs ExchangeOnlineManagement
           -IncludePurview  : DAT-01 (DLP for Copilot), needs ExchangeOnlineManagement
@@ -39,23 +41,21 @@ function Connect-AgafAssessment {
     $ctx = Get-MgContext
     Write-Host "Connected to Microsoft Graph as $($ctx.Account) (tenant $($ctx.TenantId))." -ForegroundColor Green
 
+    # Exchange Online, Purview and Azure modules cannot share a process with Microsoft Graph (assembly
+    # conflicts): they run in separate, clean PowerShell processes. See Private/Isolation.ps1.
     if ($IncludeExchange -or $IncludePurview) {
         if (-not (Get-Module -ListAvailable ExchangeOnlineManagement)) {
             Write-Warning 'ExchangeOnlineManagement is not installed. Run: Install-Module ExchangeOnlineManagement -Scope CurrentUser'
         }
         else {
-            Import-Module ExchangeOnlineManagement -ErrorAction Stop
-            $upn = $ctx.Account
-            if ($IncludeExchange) {
-                Connect-ExchangeOnline -UserPrincipalName $upn -ShowBanner:$false -ErrorAction Stop
-                $script:AgafConnection.Exchange = $true
-                Write-Host 'Connected to Exchange Online.' -ForegroundColor Green
+            Write-Host 'Reading Exchange Online / Purview in a separate PowerShell process (sign-in may be asked again)...' -ForegroundColor Cyan
+            try {
+                $data = Get-AgafExchangeData -UserPrincipalName $ctx.Account -Exchange:$IncludeExchange -Purview:$IncludePurview -UseDeviceCode:$UseDeviceCode
+                $script:AgafIsolated['exchange'] = $data
+                if ($IncludeExchange) { $script:AgafConnection.Exchange = $true; Write-Host 'Exchange Online read.' -ForegroundColor Green }
+                if ($IncludePurview) { $script:AgafConnection.Purview = $true; Write-Host 'Security & Compliance (Purview) read.' -ForegroundColor Green }
             }
-            if ($IncludePurview) {
-                Connect-IPPSSession -UserPrincipalName $upn -ShowBanner:$false -ErrorAction Stop
-                $script:AgafConnection.Purview = $true
-                Write-Host 'Connected to Security & Compliance (Purview).' -ForegroundColor Green
-            }
+            catch { Write-Warning "Exchange Online / Purview not read: $($_.Exception.Message)" }
         }
     }
     if ($IncludeAzure) {
@@ -63,13 +63,16 @@ function Connect-AgafAssessment {
             Write-Warning 'Az.Accounts is not installed. Run: Install-Module Az.Accounts -Scope CurrentUser'
         }
         else {
-            Import-Module Az.Accounts -ErrorAction Stop
-            $azParams = @{ ErrorAction = 'Stop' }
-            if ($TenantId) { $azParams.Tenant = $TenantId } else { $azParams.Tenant = $ctx.TenantId }
-            if ($UseDeviceCode) { $azParams.UseDeviceAuthentication = $true }
-            Connect-AzAccount @azParams | Out-Null
-            $script:AgafConnection.Azure = $true
-            Write-Host 'Connected to Azure.' -ForegroundColor Green
+            Write-Host 'Signing in to Azure in a separate PowerShell process...' -ForegroundColor Cyan
+            try {
+                $tenant = if ($TenantId) { $TenantId } else { $ctx.TenantId }
+                $script:AgafIsolated['azureTenant'] = $tenant
+                $script:AgafIsolated['azureDeviceCode'] = [bool]$UseDeviceCode
+                $null = Get-AgafArmToken -TenantId $tenant -UseDeviceCode:$UseDeviceCode -ForceSignIn
+                $script:AgafConnection.Azure = $true
+                Write-Host 'Connected to Azure.' -ForegroundColor Green
+            }
+            catch { Write-Warning "Azure not connected: $($_.Exception.Message)" }
         }
     }
 }
@@ -82,8 +85,11 @@ function Disconnect-AgafAssessment {
     [CmdletBinding()]
     param()
     if ($script:AgafConnection.Graph) { Disconnect-MgGraph -ErrorAction SilentlyContinue | Out-Null }
-    if ($script:AgafConnection.Exchange -or $script:AgafConnection.Purview) { Disconnect-ExchangeOnline -Confirm:$false -ErrorAction SilentlyContinue }
-    if ($script:AgafConnection.Azure) { Disconnect-AzAccount -ErrorAction SilentlyContinue | Out-Null }
+    # Exchange Online and Purview sessions are already closed by their child process
+    if ($script:AgafConnection.Azure) {
+        try { $null = Invoke-AgafIsolated -Script 'Import-Module Az.Accounts; Disconnect-AzAccount -ErrorAction SilentlyContinue | Out-Null; $true' } catch { }
+    }
+    $script:AgafIsolated = @{}
     foreach ($k in @($script:AgafConnection.Keys)) { $script:AgafConnection[$k] = $false }
     $script:AgafCache = @{}
 }

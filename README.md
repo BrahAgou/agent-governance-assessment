@@ -68,6 +68,17 @@ Install-Module Az.Accounts -Scope CurrentUser
 Connect-AgafAssessment -IncludeExchange -IncludePurview -IncludeAzure
 ```
 
+### Why separate PowerShell processes?
+
+`ExchangeOnlineManagement`, `Az.Accounts` and `Microsoft.Graph.Authentication` ship different versions of the same .NET assemblies (MSAL, Azure.Identity, PackageManagement…), and a .NET assembly can only be loaded once per process. Loaded together, the second module fails with errors such as *Assembly with same name is already loaded* or *RefreshCacheAsync … does not have an implementation*.
+
+So Microsoft Graph stays in your session, and the module runs the other services in **separate, clean PowerShell processes** (`-NoProfile`), sharing your console so sign-in works as usual:
+
+- `-IncludeExchange` / `-IncludePurview`: one child process signs in, reads the audit configuration (AUD-01) and the DLP policies (DAT-01), signs out and exits. The checks use what it read.
+- `-IncludeAzure`: a child process signs in with Az.Accounts and returns an Azure Resource Manager token, kept in memory only. Az keeps its sign-in in your profile, so a new token after expiry needs no prompt.
+
+Whatever your profile or window has already loaded cannot interfere.
+
 ### Useful commands
 
 ```powershell

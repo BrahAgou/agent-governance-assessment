@@ -33,3 +33,33 @@ Describe 'Module' {
         $manifest.ExportedFunctions.Keys | Should -Contain 'Connect-AgafAssessment'
     }
 }
+
+Describe 'Isolation of Exchange Online, Purview and Azure' {
+    BeforeAll {
+        . (Join-Path $moduleRoot 'Private' 'Helpers.ps1')
+        . (Join-Path $moduleRoot 'Private' 'Isolation.ps1')
+        . (Join-Path $moduleRoot 'Checks' 'Platform.ps1')
+        $script:AgafCache = @{}
+        $script:AgafConnection = @{ Graph = $true; Exchange = $true; Purview = $true; Azure = $false }
+    }
+    It 'runs a script in another process and returns its output' {
+        $r = Invoke-AgafIsolated -Script '[ordered]@{ pid = $PID; who = $AgafArgs.name }' -Arguments @{ name = "O'Brien" }
+        $r.pid | Should -Not -Be $PID
+        $r.who | Should -Be "O'Brien"
+    }
+    It 'propagates errors from the child process' {
+        { Invoke-AgafIsolated -Script 'throw "boom"' } | Should -Throw '*boom*'
+    }
+    It 'checks AUD-01 and DAT-01 from the data read at connection time' {
+        $script:AgafIsolated['exchange'] = [pscustomobject]@{
+            audit = [pscustomobject]@{ unifiedAuditLogIngestionEnabled = $true }
+            dlp   = @([pscustomobject]@{ name = 'Copilot DLP'; mode = 'Enable'; copilot = $true })
+        }
+        (Test-AgafAUD01).Status | Should -Be 'pass'
+        (Test-AgafDAT01).Status | Should -Be 'pass'
+    }
+    It 'reuses a valid ARM token without starting a process' {
+        $script:AgafIsolated['armToken'] = @{ Token = 'cached'; ExpiresOn = (Get-Date).ToUniversalTime().AddMinutes(30) }
+        Get-AgafArmToken -TenantId 'x' | Should -Be 'cached'
+    }
+}

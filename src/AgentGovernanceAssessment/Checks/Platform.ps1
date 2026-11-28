@@ -40,8 +40,7 @@ function Test-AgafDET01 {
     if (-not $script:AgafConnection.Azure) {
         return New-AgafResult -Id 'DET-01' -Status 'skipped' -Detail 'Not checked. Run Connect-AgafAssessment -IncludeAzure to read Entra diagnostic settings.'
     }
-    $tok = Get-AzAccessToken -ResourceUrl 'https://management.azure.com' -ErrorAction Stop
-    $token = if ($tok.Token -is [securestring]) { ConvertFrom-SecureString $tok.Token -AsPlainText } else { $tok.Token }
+    $token = Get-AgafArmToken -TenantId $script:AgafIsolated['azureTenant'] -UseDeviceCode:([bool]$script:AgafIsolated['azureDeviceCode'])
     $resp = Invoke-RestMethod -Uri 'https://management.azure.com/providers/microsoft.aadiam/diagnosticSettings?api-version=2017-04-01' -Headers @{ Authorization = "Bearer $token" } -ErrorAction Stop
     $enabled = @{}
     foreach ($s in @($resp.value)) {
@@ -62,8 +61,10 @@ function Test-AgafDAT01 {
     if (-not $script:AgafConnection.Purview) {
         return New-AgafResult -Id 'DAT-01' -Status 'skipped' -Detail 'Not checked. Run Connect-AgafAssessment -IncludePurview to read DLP policies.'
     }
-    $policies = @(Get-DlpCompliancePolicy -ErrorAction Stop)
-    $copilot = @($policies | Where-Object { ($_ | ConvertTo-Json -Depth 4 -Compress -WarningAction SilentlyContinue) -match 'Copilot' })
+    # Read at connection time in a separate process (see Private/Isolation.ps1)
+    $data = $script:AgafIsolated['exchange']
+    if (-not $data -or $null -eq (Get-AgafProperty $data 'dlp')) { throw 'DLP policies were not read at connection time.' }
+    $copilot = @(@($data.dlp) | Where-Object { $_.copilot } | ForEach-Object { [pscustomobject]@{ Name = $_.name; Mode = $_.mode } })
     if (-not $copilot.Count) {
         return New-AgafResult -Id 'DAT-01' -Status 'fail' -Detail 'No DLP policy covers the Microsoft 365 Copilot and agents location.'
     }
@@ -77,8 +78,11 @@ function Test-AgafAUD01 {
     if (-not $script:AgafConnection.Exchange) {
         return New-AgafResult -Id 'AUD-01' -Status 'skipped' -Detail 'Not checked. Run Connect-AgafAssessment -IncludeExchange to read the audit configuration.'
     }
-    $cfg = Get-AdminAuditLogConfig -ErrorAction Stop
-    if ($cfg.UnifiedAuditLogIngestionEnabled) {
+    # Read at connection time in a separate process (see Private/Isolation.ps1)
+    $data = $script:AgafIsolated['exchange']
+    $audit = if ($data) { Get-AgafProperty $data 'audit' } else { $null }
+    if (-not $audit) { throw 'The audit configuration was not read at connection time.' }
+    if ($audit.unifiedAuditLogIngestionEnabled) {
         return New-AgafResult -Id 'AUD-01' -Status 'pass' -Detail 'Unified audit log ingestion is enabled. Agent operations (InvokeAgent, ExecuteToolBySDK) are searchable in Purview Audit.'
     }
     New-AgafResult -Id 'AUD-01' -Status 'fail' -Detail 'Unified audit log ingestion is disabled.'
