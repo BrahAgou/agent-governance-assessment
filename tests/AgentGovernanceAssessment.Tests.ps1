@@ -63,3 +63,37 @@ Describe 'Isolation of Exchange Online, Purview and Azure' {
         Get-AgafArmToken -TenantId 'x' | Should -Be 'cached'
     }
 }
+
+Describe 'Report protection' {
+    BeforeAll {
+        $root = Join-Path $PSScriptRoot '..' 'src' 'AgentGovernanceAssessment'
+        . (Join-Path $root 'Private' 'Protect.ps1')
+    }
+    It 'produces an envelope that decrypts back with the same passphrase' {
+        $pass = ConvertTo-SecureString 'correct horse battery' -AsPlainText -Force
+        $env = Protect-AgafData -Json '{"meta":{"org":"Contoso"}}' -Passphrase $pass | ConvertFrom-Json
+        $env.v | Should -Be 1
+        $env.protected | Should -BeTrue
+        $salt = [Convert]::FromBase64String($env.salt); $iv = [Convert]::FromBase64String($env.iv); $blob = [Convert]::FromBase64String($env.ct)
+        $kdf = [System.Security.Cryptography.Rfc2898DeriveBytes]::new('correct horse battery', $salt, 310000, [System.Security.Cryptography.HashAlgorithmName]::SHA256)
+        $aes = [System.Security.Cryptography.AesGcm]::new($kdf.GetBytes(32), 16)
+        $ct = $blob[0..($blob.Length - 17)]; $tag = $blob[($blob.Length - 16)..($blob.Length - 1)]
+        $pt = [byte[]]::new($ct.Length)
+        $aes.Decrypt($iv, [byte[]]$ct, [byte[]]$tag, $pt)
+        [System.Text.Encoding]::UTF8.GetString($pt) | Should -Be '{"meta":{"org":"Contoso"}}'
+    }
+    It 'refuses a short passphrase' {
+        { Protect-AgafData -Json '{}' -Passphrase (ConvertTo-SecureString 'short' -AsPlainText -Force) } | Should -Throw
+    }
+    It 'does not leave the clear-text payload in the envelope' {
+        $env = Protect-AgafData -Json '{"secret":"Contoso-tenant"}' -Passphrase (ConvertTo-SecureString 'correct horse battery' -AsPlainText -Force)
+        $env | Should -Not -Match 'Contoso'
+    }
+}
+
+Describe 'Report security' {
+    BeforeAll { $template = Get-Content -Raw (Join-Path $PSScriptRoot '..' 'src' 'AgentGovernanceAssessment' 'Assets' 'report-template.html') }
+    It 'declares a Content Security Policy with no outbound connections' { $template | Should -Match "connect-src 'none'" }
+    It 'loads no script from a CDN' { $template | Should -Not -Match 'cdn\.jsdelivr\.net|unpkg\.com' }
+    It 'never writes results to localStorage in clear text' { $template | Should -Not -Match 'localStorage\.setItem\(KEY' }
+}

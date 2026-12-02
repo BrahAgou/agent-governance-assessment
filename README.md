@@ -161,6 +161,29 @@ Check your own agreement: bundles change, and preview features can change licenc
 
 What is left is ranked by a priority score: risk weighs most (High 30, Medium 20, Low 10), then earlier milestones (+3 per level below 5), then lower effort, then failed before partial or not assessed. The same order drives the report, the brief, the CSV export and the deck.
 
+## Security and data handling
+
+Nothing leaves your device: there is no server, and neither GitHub nor the author receives results.
+
+| Data | Where it lives | Protection |
+| --- | --- | --- |
+| Tenant results collected by the module | `AgafReport-<date>/` on your disk (JSON + HTML) | Clear text by default; `-ProtectReport` encrypts both with a passphrase (AES-256-GCM, key from PBKDF2-SHA256, 310,000 iterations) |
+| Results edited in the report | This browser tab (`sessionStorage`), erased when the tab closes | Opt-in **Remember on this device**: encrypted with a passphrase in `localStorage`, expires after 30 days, never stored in clear |
+| Sign-in to Microsoft Graph | PowerShell session memory | Delegated, read-only scopes; gone when the window closes or after `Disconnect-AgafAssessment` |
+
+The report also:
+
+- ships its PowerPoint library next to it (`vendor/`, pptxgenjs 3.12.0, verified against the npm registry, Subresource Integrity on GitHub Pages): no script is loaded from the internet;
+- declares a Content Security Policy that forbids any outbound connection (`connect-src 'none'`);
+- offers **Erase data from this browser** and **Download encrypted JSON** in Import & export.
+
+```powershell
+# Encrypt the report and the JSON file; the passphrase is asked twice and requested when the report opens.
+Invoke-AgafAssessment -ProtectReport
+```
+
+Treat the report as an audit document: it describes where your agent governance is weak. Do not load real tenant results into the public demo on GitHub Pages.
+
 ## Repository layout
 
 ```

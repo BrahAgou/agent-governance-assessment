@@ -33,6 +33,12 @@ function Invoke-AgafAssessment {
     .PARAMETER PreviousResults
         JSON file from an earlier run or exported from the report. Manual results, owners, notes and
         roadmap dates are kept; automated results are replaced by the new run.
+    .PARAMETER ProtectReport
+        Encrypts the results inside the HTML report and the JSON file with a passphrase
+        (AES-256-GCM, key derived with PBKDF2-SHA256). You are asked for it twice; the report asks for it
+        when opened. Share the passphrase through another channel than the files.
+    .PARAMETER ReportPassphrase
+        Passphrase as a SecureString, for unattended runs. Implies -ProtectReport.
     .PARAMETER NoOpen
         Do not open the report at the end.
     .EXAMPLE
@@ -45,8 +51,12 @@ function Invoke-AgafAssessment {
         [string]$OutputFolder = (Join-Path (Get-Location) ("AgafReport-{0}" -f (Get-Date -Format 'yyyyMMdd-HHmm'))),
         [string]$Organization,
         [string]$PreviousResults,
+        [switch]$ProtectReport,
+        [securestring]$ReportPassphrase,
         [switch]$NoOpen
     )
+    if ($ReportPassphrase) { $ProtectReport = $true }
+    if ($ProtectReport -and -not $ReportPassphrase) { $ReportPassphrase = Read-AgafPassphrase }
     if (-not (Get-MgContext)) { throw 'Not connected. Run Connect-AgafAssessment first.' }
     $script:AgafCache = @{}
     $catalog = (Get-Content -Raw -Path (Join-Path $script:AgafRoot 'Assets/controls.json') | ConvertFrom-Json).controls
@@ -127,11 +137,24 @@ function Invoke-AgafAssessment {
     # Write outputs
     New-Item -ItemType Directory -Path $OutputFolder -Force | Out-Null
     $json = $state | ConvertTo-Json -Depth 20
-    $jsonPath = Join-Path $OutputFolder ("agaf-results-{0}.json" -f ($initial -replace '[^a-zA-Z0-9]+', '-'))
-    Set-Content -Path $jsonPath -Value $json -Encoding utf8
+    $suffix = if ($ProtectReport) { '.enc.json' } else { '.json' }
+    $jsonPath = Join-Path $OutputFolder ("agaf-results-{0}{1}" -f ($initial -replace '[^a-zA-Z0-9]+', '-'), $suffix)
+    $compact = $state | ConvertTo-Json -Depth 20 -Compress
+    if ($ProtectReport) {
+        $envelope = Protect-AgafData -Json $compact -Passphrase $ReportPassphrase
+        Set-Content -Path $jsonPath -Value $envelope -Encoding utf8
+    }
+    else {
+        Set-Content -Path $jsonPath -Value $json -Encoding utf8
+    }
+
+    # The steering deck library ships with the report: no script is loaded from the internet
+    $vendorOut = Join-Path $OutputFolder 'vendor'
+    New-Item -ItemType Directory -Path $vendorOut -Force | Out-Null
+    Copy-Item -Path (Join-Path $script:AgafRoot 'Assets/vendor/*') -Destination $vendorOut -Force
 
     $template = Get-Content -Raw -Path (Join-Path $script:AgafRoot 'Assets/report-template.html')
-    $embedded = ($state | ConvertTo-Json -Depth 20 -Compress) -replace '</', '<\/'
+    $embedded = $(if ($ProtectReport) { $envelope } else { $compact }) -replace '</', '<\/'
     $html = $template.Replace('__AGAF_DATA__', $embedded)
     $htmlPath = Join-Path $OutputFolder 'AgentGovernanceAssessmentReport.html'
     Set-Content -Path $htmlPath -Value $html -Encoding utf8
@@ -139,6 +162,12 @@ function Invoke-AgafAssessment {
     $summary | Format-Table -AutoSize | Out-Host
     Write-Host "Report: $htmlPath" -ForegroundColor Cyan
     Write-Host "Results: $jsonPath" -ForegroundColor Cyan
+    if ($ProtectReport) {
+        Write-Host 'Report and results are encrypted. Share the passphrase through another channel than the files.' -ForegroundColor Green
+    }
+    else {
+        Write-Warning 'The report and the JSON file contain tenant configuration in clear text. Treat them as an audit report, or rerun with -ProtectReport.'
+    }
     Write-Host "$(($catalog | Where-Object { -not $_.automated }).Count) manual controls are left 'Not assessed': complete them in the report, then export the JSON." -ForegroundColor Yellow
     if (-not $NoOpen) { Invoke-Item $htmlPath }
     [pscustomobject]@{ ReportPath = $htmlPath; ResultsPath = $jsonPath; Checks = $summary }

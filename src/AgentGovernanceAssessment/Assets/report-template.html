@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Governance Assessment</title>
 <style>
@@ -314,6 +316,10 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
   .modal .box{padding:14px}
 }
 @media (max-width:420px){ .sources{grid-template-columns:1fr} .kpis{grid-template-columns:1fr 1fr} .langsw button{padding:0 7px} }
+[hidden]{display:none!important}
+.pwbox input{width:100%;height:36px;border:1px solid var(--stroke-2);border-radius:4px;background:var(--surface);padding:0 10px}
+.pwerr{color:var(--fail);font-size:13px;min-height:18px;margin:0}
+.storestate{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .langsw{display:inline-flex;border:1px solid rgba(255,255,255,.3);border-radius:4px;overflow:hidden}
 .langsw button{background:transparent;border:none;color:#fff;font-size:12px;font-weight:600;padding:0 9px;height:28px;cursor:pointer;opacity:.7}
@@ -439,6 +445,9 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
     <div class="card"><h2 data-i18n="detailsTitle"></h2>
       <div class="settings"><div class="field" style="flex:1"><label for="orgIn" data-i18n="orgLabel"></label><input id="orgIn" type="text" placeholder="Contoso France"></div></div>
       <p class="sub" id="metaTxt" style="margin-top:10px"></p></div>
+    <div class="card"><h2 data-i18n="stTitle"></h2><p class="sub" id="stState"></p><p class="sub" data-i18n="stSub"></p>
+      <div class="toolbar"><button class="btn primary" id="stRemember" type="button" data-i18n="stRemember"></button><button class="btn" id="stUnlock" type="button" data-i18n="stUnlock"></button><button class="btn" id="stForget" type="button" data-i18n="stForget"></button><button class="btn" id="stPurge" type="button" data-i18n="stPurge"></button><button class="btn" id="dlEnc" type="button" data-i18n="dlEnc"></button></div>
+      <p class="sub" id="stDemo" style="margin-top:10px;color:var(--fail)" hidden></p></div>
     <div class="card"><h2 data-i18n="resetTitle"></h2><p class="sub" data-i18n="resetSub"></p>
       <div class="toolbar"><button class="btn" id="blankBtn" type="button" data-i18n="startBlank"></button><button class="btn" id="sampleBtn" type="button" data-i18n="loadSample"></button></div></div>
   </div>
@@ -458,14 +467,21 @@ footer.f{color:var(--text-3);font-size:12px;margin-top:8px}
   <div class="box"><h2 id="mTitle"></h2><p class="sub" id="mNote" style="margin:0"></p><textarea id="mText" aria-label="Content"></textarea>
   <div class="toolbar" style="justify-content:flex-end"><button class="btn" id="mClose" type="button" data-i18n="close"></button><button class="btn primary" id="mOk" type="button" data-i18n="load"></button></div></div>
 </div>
+<div class="modal" id="pmodal" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <form class="box pwbox" id="pForm" autocomplete="off"><h2 id="pTitle"></h2><p class="sub" id="pNote" style="margin:0"></p>
+  <label class="sub" for="pIn1" id="pL1" style="margin:0"></label><input type="password" id="pIn1" autocomplete="new-password">
+  <label class="sub" for="pIn2" id="pL2" style="margin:0"></label><input type="password" id="pIn2" autocomplete="new-password">
+  <p class="pwerr" id="pErr" role="alert"></p>
+  <div class="toolbar" style="justify-content:flex-end"><button class="btn" id="pCancel" type="button"></button><button class="btn primary" id="pOk" type="submit"></button></div></form>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 'use strict';
-const VERSION='1.2.1';
+const VERSION='1.3.0';
 /* ================= i18n ================= */
 const D={
-en:{edition:'Community edition',theme:'Theme',grpReport:'Report',grpAssess:'Assessment',navOverview:'Overview',navControls:'Controls',navRoadmap:'Roadmap',navGaps:'Gaps & prerequisites',navData:'Import & export',navAbout:'About',navLic:'Licences',licIntro:'Licences each control depends on. Tick the ones your organization owns: controls that need a licence you do not have are flagged, and the brief and deck list what to secure.',licOwnTitle:'Licences you own',licPresets:'Quick set:',licClear:'Clear',licDetectedTxt:'Pre-filled from the tenant subscriptions on {d}. Review before relying on it.',licManual:'Tick what you own, or use a quick set.',cLic:'Licence',cIncluded:'Included in',cOwned:'Owned',cNeededBy:'Needed by',cOpenCtl:'Open controls',allLic:'All licences',licMissingOnly:'Licence missing',licMissing:'Missing licence',licNone:'No extra licence',licDisclaimer:'Licensing as published by Microsoft in November 2026 (Microsoft Learn, licensing pages). Check your agreement: bundles and prerequisites change, and preview features can change licence before GA.',bLic:'Licences to secure',dLic:'Licences to secure',dLicSub:'Licences required by open controls that are not ticked as owned',dLicNone:'All licences needed by open controls are owned.',
+en:{edition:'Community edition',theme:'Theme',grpReport:'Report',grpAssess:'Assessment',navOverview:'Overview',navControls:'Controls',navRoadmap:'Roadmap',navGaps:'Gaps & prerequisites',navData:'Import & export',navAbout:'About',stTitle:'Storage in this browser',stSub:'By default results stay in this tab only and disappear when it closes. Remember them on this device to keep them, encrypted with a passphrase you choose (AES-256). The passphrase is never stored: lose it and the saved data cannot be read. Saved data expires after 30 days.',stRemember:'Remember on this device (encrypted)',stUnlock:'Unlock saved data',stForget:'Stop remembering',stPurge:'Erase data from this browser',dlEnc:'Download encrypted JSON',stSession:'This tab only: nothing is kept after the tab closes.',stRemem:'Remembered on this device, encrypted, until {d}.',stLocked:'Encrypted data from an earlier session is saved on this device. Unlock it with its passphrase, or erase it.',stDemo:'Public demo: do not load real tenant results here. Use the report produced by the PowerShell module on your own device.',pRemTitle:'Remember on this device',pRemNote:'Choose a passphrase of at least 12 characters. It is needed to read the data later and is never stored.',pPass:'Passphrase',pConfirm:'Confirm passphrase',pOk:'OK',pCancel:'Cancel',pShort:'At least 12 characters.',pMismatch:'The two passphrases differ.',pWrong:'Wrong passphrase.',pUnlockTitle:'Unlock saved data',pUnlockNote:'Enter the passphrase chosen when the data was remembered.',pReportTitle:'Protected report',pReportNote:'This report is encrypted. Enter the passphrase given with it.',pFileTitle:'Encrypted file',pFileNote:'This file is encrypted. Enter its passphrase.',pExpTitle:'Encrypt the export',pExpNote:'Choose a passphrase of at least 12 characters and share it through another channel than the file.',stPurged:'Data erased from this browser',stSaved:'Remembered, encrypted, on this device',stForgot:'Saved data erased; results now stay in this tab only',stMigrated:'Unencrypted data from an earlier version was removed from this browser.',lockedBanner:'<b>Encrypted data saved on this device.</b> Unlock it to continue where you left off.',protectedBanner:'<b>Protected report.</b> Enter the passphrase to display the results.',stFull:'Browser storage is full: the data was not saved.',navLic:'Licences',licIntro:'Licences each control depends on. Tick the ones your organization owns: controls that need a licence you do not have are flagged, and the brief and deck list what to secure.',licOwnTitle:'Licences you own',licPresets:'Quick set:',licClear:'Clear',licDetectedTxt:'Pre-filled from the tenant subscriptions on {d}. Review before relying on it.',licManual:'Tick what you own, or use a quick set.',cLic:'Licence',cIncluded:'Included in',cOwned:'Owned',cNeededBy:'Needed by',cOpenCtl:'Open controls',allLic:'All licences',licMissingOnly:'Licence missing',licMissing:'Missing licence',licNone:'No extra licence',licDisclaimer:'Licensing as published by Microsoft in November 2026 (Microsoft Learn, licensing pages). Check your agreement: bundles and prerequisites change, and preview features can change licence before GA.',bLic:'Licences to secure',dLic:'Licences to secure',dLicSub:'Licences required by open controls that are not ticked as owned',dLicNone:'All licences needed by open controls are owned.',
  startBlank:'Start a blank assessment',loadSample:'Load sample data',close:'Close',load:'Load',
  ovIntro:'How well agents are governed across every source: Copilot Studio, Microsoft Foundry, third-party platforms and local agents. The overall score is the score of the weakest source.',
  deckBtn:'Generate steering deck (.pptx)',briefBtn:'Copy meeting brief',
@@ -477,7 +493,7 @@ en:{edition:'Community edition',theme:'Theme',grpReport:'Report',grpAssess:'Asse
  rmIntro:'Four milestones, one per maturity level. The list below ranks what is left to do; the deck and the brief reuse it for steering meetings.',rmStart:'Program start',rmCad:'Meeting cadence',rmNext:'Next meeting',weekly:'Weekly',biweekly:'Every 2 weeks',monthly:'Monthly',none:'None',noCadence:'No cadence',
  todoTitle:'What is left, by priority',todoSub:'Every control not yet passed, ranked by priority: risk, then milestone, then effort.',
  gapsIntro:'Gaps are pillar and source pairs with no native control. Prerequisites are cross-cutting checks: a missing one caps the maturity level.',gapsTitle:'Gaps and compensating controls',gapsSub:'Accept the residual risk or apply the compensating control.',xTitle:'Cross-cutting prerequisites',xSub:'Agent 365 control plane, Dynamic Agent Risk and Audit.',
- dataIntro:'Results are saved in this browser only. Export them to keep a copy, share with a colleague or compare subsidiaries.',loadTitle:'Load results',loadSub:'Open the JSON file written by Invoke-AgafAssessment, or a file exported from this page.',pasteJson:'Paste JSON',exportTitle:'Export',exportSub:'Download where your browser allows it; copy works everywhere.',dlJson:'Download JSON',cpJson:'Copy JSON',dlCsv:'Download CSV',cpCsv:'Copy CSV',detailsTitle:'Assessment details',orgLabel:'Organization or subsidiary',resetTitle:'Reset',resetSub:'Start a new assessment with no results. Export first if you want to keep the current one.',
+ dataIntro:'Nothing leaves your device. By default results stay in this tab only; remember them encrypted on this device, or export them to keep a copy, share them or compare subsidiaries.',loadTitle:'Load results',loadSub:'Open the JSON file written by Invoke-AgafAssessment, or a file exported from this page.',pasteJson:'Paste JSON',exportTitle:'Export',exportSub:'Download where your browser allows it; copy works everywhere.',dlJson:'Download JSON',cpJson:'Copy JSON',dlCsv:'Download CSV',cpCsv:'Copy CSV',detailsTitle:'Assessment details',orgLabel:'Organization or subsidiary',resetTitle:'Reset',resetSub:'Start a new assessment with no results. Export first if you want to keep the current one.',
  sampleBanner:'<b>Sample data.</b> These results are an example. Run <code>Invoke-AgafAssessment</code> on your tenant, or start a blank assessment.',blankBanner:'<b>Blank assessment.</b> Record results in Controls, or load the JSON produced by the PowerShell module in Import &amp; export.',
  kOverall:'Overall AGAF score',kPassed:'Passed',kFailed:'Failed',kInv:'Investigate',kAssessed:'Assessed',inclPartial:'incl. {n} partial',pairs:'control × source results',ofPairs:'{a} of {b} control × source results',level:'Level',weakest:'weakest source',cappedBy:'Capped by missing prerequisite {x}',inScope:'In scope',outScope:'out of scope',noControl:'no control',gap:'GAP',
  cControl:'Control',cRisk:'Risk',cStatus:'Status',cImpact:'User impact',cEffort:'Effort',cSources:'Sources',cMilestone:'Milestone',cOwner:'Owner',cOpenOn:'Open on',cPrio:'Priority',
@@ -493,7 +509,7 @@ en:{edition:'Community edition',theme:'Theme',grpReport:'Report',grpAssess:'Asse
  bTitle:'Agent governance steering',bScore:'Overall AGAF score',bSources:'Sources',bDone:'Done',bNone:'None yet',bOpen:'Open, by priority',bPrereq:'Prerequisites still open',bDecisions:'Decisions needed',bPrevDep:'Preview dependencies: go or wait for {x}',bAssign:'Assign owners: {x}',bGaps:'Accept residual risk or fund compensating controls for gaps: {x}',bNoDec:'None',bQuick:'Quick wins for the next sprint',bNoQuick:'None at low effort',target:'target',owner:'owner',toAssign:'to assign',note:'note',risk:'risk',effort:'effort',
  dWhere:'Where we stand',dWhereSub:'Score per source and pillar',dLeft:'What is left, by priority',dLeftSub:'{n} controls not yet passed · page {p} of {t}',dTimeline:'Roadmap',dTimelineSub:'Milestones, progress and next meeting',dMs:'Current milestone',dDec:'Decisions and next steps',dNext:'Until the next meeting',dGen:'Generated by Agent Governance Assessment {v}',dOpenItems:'{n} open',dNoOwner:'no owner',dMeetings:'Meetings every {n} days',dAgenda:'Agenda',dAgendaItems:['Where we stand','What is left, by priority','Roadmap and milestones','Current milestone','Decisions and next steps']
 },
-fr:{edition:'Édition communautaire',theme:'Thème',grpReport:'Rapport',grpAssess:'Évaluation',navOverview:'Vue d’ensemble',navControls:'Contrôles',navRoadmap:'Feuille de route',navGaps:'Manques et prérequis',navData:'Import et export',navAbout:'À propos',navLic:'Licences',licIntro:'Les licences dont dépend chaque contrôle. Cochez celles que possède votre organisation : les contrôles qui demandent une licence absente sont signalés, et le brief comme le deck listent ce qu’il faut acquérir.',licOwnTitle:'Licences possédées',licPresets:'Sélection rapide :',licClear:'Effacer',licDetectedTxt:'Pré-rempli d’après les abonnements du tenant le {d}. À vérifier avant de s’y fier.',licManual:'Cochez ce que vous possédez, ou utilisez une sélection rapide.',cLic:'Licence',cIncluded:'Incluse dans',cOwned:'Possédée',cNeededBy:'Requise par',cOpenCtl:'Contrôles ouverts',allLic:'Toutes les licences',licMissingOnly:'Licence manquante',licMissing:'Licence manquante',licNone:'Aucune licence supplémentaire',licDisclaimer:'Licences telles que publiées par Microsoft en novembre 2026 (Microsoft Learn, pages licences). Vérifiez votre contrat : bundles et prérequis évoluent, et les fonctions en preview peuvent changer de licence avant la GA.',bLic:'Licences à acquérir',dLic:'Licences à acquérir',dLicSub:'Licences requises par les contrôles ouverts et non cochées comme possédées',dLicNone:'Toutes les licences requises par les contrôles ouverts sont possédées.',
+fr:{edition:'Édition communautaire',theme:'Thème',grpReport:'Rapport',grpAssess:'Évaluation',navOverview:'Vue d’ensemble',navControls:'Contrôles',navRoadmap:'Feuille de route',navGaps:'Manques et prérequis',navData:'Import et export',navAbout:'À propos',stTitle:'Stockage dans ce navigateur',stSub:'Par défaut, les résultats restent dans cet onglet et disparaissent à sa fermeture. Pour les conserver, mémorisez-les sur ce poste, chiffrés avec une phrase secrète de votre choix (AES-256). La phrase secrète n’est jamais enregistrée : sans elle, les données sauvegardées sont illisibles. Elles expirent au bout de 30 jours.',stRemember:'Mémoriser sur ce poste (chiffré)',stUnlock:'Déverrouiller les données',stForget:'Ne plus mémoriser',stPurge:'Effacer les données de ce navigateur',dlEnc:'Télécharger le JSON chiffré',stSession:'Cet onglet uniquement : rien n’est conservé après sa fermeture.',stRemem:'Mémorisé sur ce poste, chiffré, jusqu’au {d}.',stLocked:'Des données chiffrées d’une session précédente sont sur ce poste. Déverrouillez-les avec leur phrase secrète, ou effacez-les.',stDemo:'Démo publique : n’y chargez pas de vrais résultats de tenant. Utilisez le rapport produit par le module PowerShell, sur votre poste.',pRemTitle:'Mémoriser sur ce poste',pRemNote:'Choisissez une phrase secrète d’au moins 12 caractères. Elle sera demandée pour relire les données et n’est jamais enregistrée.',pPass:'Phrase secrète',pConfirm:'Confirmer la phrase secrète',pOk:'OK',pCancel:'Annuler',pShort:'Au moins 12 caractères.',pMismatch:'Les deux phrases secrètes diffèrent.',pWrong:'Phrase secrète incorrecte.',pUnlockTitle:'Déverrouiller les données',pUnlockNote:'Saisissez la phrase secrète choisie lors de la mémorisation.',pReportTitle:'Rapport protégé',pReportNote:'Ce rapport est chiffré. Saisissez la phrase secrète transmise avec lui.',pFileTitle:'Fichier chiffré',pFileNote:'Ce fichier est chiffré. Saisissez sa phrase secrète.',pExpTitle:'Chiffrer l’export',pExpNote:'Choisissez une phrase secrète d’au moins 12 caractères et transmettez-la par un autre canal que le fichier.',stPurged:'Données effacées de ce navigateur',stSaved:'Mémorisé sur ce poste, chiffré',stForgot:'Données sauvegardées effacées ; les résultats restent dans cet onglet uniquement',stMigrated:'Des données non chiffrées d’une version précédente ont été supprimées de ce navigateur.',lockedBanner:'<b>Données chiffrées sur ce poste.</b> Déverrouillez-les pour reprendre où vous en étiez.',protectedBanner:'<b>Rapport protégé.</b> Saisissez la phrase secrète pour afficher les résultats.',stFull:'Le stockage du navigateur est plein : les données n’ont pas été enregistrées.',navLic:'Licences',licIntro:'Les licences dont dépend chaque contrôle. Cochez celles que possède votre organisation : les contrôles qui demandent une licence absente sont signalés, et le brief comme le deck listent ce qu’il faut acquérir.',licOwnTitle:'Licences possédées',licPresets:'Sélection rapide :',licClear:'Effacer',licDetectedTxt:'Pré-rempli d’après les abonnements du tenant le {d}. À vérifier avant de s’y fier.',licManual:'Cochez ce que vous possédez, ou utilisez une sélection rapide.',cLic:'Licence',cIncluded:'Incluse dans',cOwned:'Possédée',cNeededBy:'Requise par',cOpenCtl:'Contrôles ouverts',allLic:'Toutes les licences',licMissingOnly:'Licence manquante',licMissing:'Licence manquante',licNone:'Aucune licence supplémentaire',licDisclaimer:'Licences telles que publiées par Microsoft en novembre 2026 (Microsoft Learn, pages licences). Vérifiez votre contrat : bundles et prérequis évoluent, et les fonctions en preview peuvent changer de licence avant la GA.',bLic:'Licences à acquérir',dLic:'Licences à acquérir',dLicSub:'Licences requises par les contrôles ouverts et non cochées comme possédées',dLicNone:'Toutes les licences requises par les contrôles ouverts sont possédées.',
  startBlank:'Démarrer une évaluation vierge',loadSample:'Charger l’exemple',close:'Fermer',load:'Charger',
  ovIntro:'Le niveau de gouvernance des agents sur chaque source : Copilot Studio, Microsoft Foundry, plateformes tierces et agents locaux. Le score global est celui de la source la plus faible.',
  deckBtn:'Générer le deck de steering (.pptx)',briefBtn:'Copier le brief de réunion',
@@ -505,7 +521,7 @@ fr:{edition:'Édition communautaire',theme:'Thème',grpReport:'Rapport',grpAsses
  rmIntro:'Quatre jalons, un par niveau de maturité. La liste ci-dessous classe ce qu’il reste à faire ; le deck et le brief la reprennent pour les réunions de steering.',rmStart:'Début du programme',rmCad:'Fréquence des réunions',rmNext:'Prochaine réunion',weekly:'Hebdomadaire',biweekly:'Toutes les 2 semaines',monthly:'Mensuelle',none:'Aucune',noCadence:'Pas de fréquence',
  todoTitle:'Ce qu’il reste à faire, par priorité',todoSub:'Tous les contrôles pas encore réussis, classés par priorité : risque, puis jalon, puis effort.',
  gapsIntro:'Les manques sont les couples pilier × source sans contrôle natif. Les prérequis sont des vérifications transverses : s’il en manque un, le niveau de maturité est plafonné.',gapsTitle:'Manques et contrôles compensatoires',gapsSub:'Accepter le risque résiduel ou appliquer le contrôle compensatoire.',xTitle:'Prérequis transverses',xSub:'Plan de contrôle Agent 365, Dynamic Agent Risk et audit.',
- dataIntro:'Les résultats sont enregistrés uniquement dans ce navigateur. Exportez-les pour en garder une copie, les partager ou comparer des filiales.',loadTitle:'Charger des résultats',loadSub:'Ouvrez le fichier JSON produit par Invoke-AgafAssessment, ou un fichier exporté depuis cette page.',pasteJson:'Coller du JSON',exportTitle:'Exporter',exportSub:'Le téléchargement fonctionne si le navigateur l’autorise ; la copie fonctionne partout.',dlJson:'Télécharger le JSON',cpJson:'Copier le JSON',dlCsv:'Télécharger le CSV',cpCsv:'Copier le CSV',detailsTitle:'Détails de l’évaluation',orgLabel:'Organisation ou filiale',resetTitle:'Réinitialiser',resetSub:'Démarre une nouvelle évaluation sans résultat. Exportez d’abord si vous voulez garder l’actuelle.',
+ dataIntro:'Rien ne quitte votre poste. Par défaut, les résultats restent dans cet onglet ; mémorisez-les chiffrés sur ce poste, ou exportez-les pour en garder une copie, les partager ou comparer des filiales.',loadTitle:'Charger des résultats',loadSub:'Ouvrez le fichier JSON produit par Invoke-AgafAssessment, ou un fichier exporté depuis cette page.',pasteJson:'Coller du JSON',exportTitle:'Exporter',exportSub:'Le téléchargement fonctionne si le navigateur l’autorise ; la copie fonctionne partout.',dlJson:'Télécharger le JSON',cpJson:'Copier le JSON',dlCsv:'Télécharger le CSV',cpCsv:'Copier le CSV',detailsTitle:'Détails de l’évaluation',orgLabel:'Organisation ou filiale',resetTitle:'Réinitialiser',resetSub:'Démarre une nouvelle évaluation sans résultat. Exportez d’abord si vous voulez garder l’actuelle.',
  sampleBanner:'<b>Données d’exemple.</b> Ces résultats sont fictifs. Lancez <code>Invoke-AgafAssessment</code> sur votre tenant, ou démarrez une évaluation vierge.',blankBanner:'<b>Évaluation vierge.</b> Saisissez les résultats dans Contrôles, ou chargez le JSON produit par le module PowerShell dans Import et export.',
  kOverall:'Score AGAF global',kPassed:'Réussis',kFailed:'Échoués',kInv:'À investiguer',kAssessed:'Évalués',inclPartial:'dont {n} partiels',pairs:'résultats contrôle × source',ofPairs:'{a} résultats contrôle × source sur {b}',level:'Niveau',weakest:'source la plus faible',cappedBy:'Plafonné par le prérequis manquant {x}',inScope:'Dans le périmètre',outScope:'hors périmètre',noControl:'aucun contrôle',gap:'MANQUE',
  cControl:'Contrôle',cRisk:'Risque',cStatus:'Statut',cImpact:'Impact utilisateur',cEffort:'Effort',cSources:'Sources',cMilestone:'Jalon',cOwner:'Owner',cOpenOn:'Ouvert sur',cPrio:'Priorité',
@@ -731,10 +747,81 @@ function normalize(v){const o=Object.assign(blank(),v||{});
   o.roadmap.ms=o.roadmap.ms||{}; MILESTONES.forEach(m=>{o.roadmap.ms[m.id]=Object.assign({date:addDays(o.roadmap.start,m.days),owner:''},o.roadmap.ms[m.id]||{});}); return o;}
 function readEmbedded(){try{const t=$('agaf-data').textContent.trim();if(!t.startsWith('{'))return null;return JSON.parse(t);}catch(e){return null;}}
 const EMB=readEmbedded();
-const KEY='agaf:'+(EMB&&EMB.meta&&(EMB.meta.tenantId||'')+(EMB.meta.generatedAt||'')||'standalone');
-function load(){try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null;}catch(e){return null;}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-let S=normalize(load()||EMB||sample());
+/* ---------------- secure store (shared by BrahAgou tools) ----------------
+   Results never sit in clear text in persistent browser storage.
+   - Default: kept for this tab only (sessionStorage), gone when the tab closes.
+   - Opt-in "remember on this device": AES-GCM 256 encrypted in localStorage,
+     key derived from a passphrase with PBKDF2-SHA-256 (310,000 iterations),
+     expires after `days` days. The passphrase is never stored.
+   - purge() removes every key of this tool from both storages.
+   ------------------------------------------------------------------------ */
+function makeSecureStore(prefix, days){
+  const VKEY = prefix + "vault", SKEY = prefix + "session", ITER = 310000, MAXAGE = (days || 30) * 864e5;
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = u8 => { let s = ""; for(let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const ls = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
+  const ss = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ sessionStorage.setItem(k, v); return true; }catch(e){ return false; } }, del(k){ try{ sessionStorage.removeItem(k); }catch(e){} } };
+  let key = null;
+  async function derive(pass, salt){
+    const base = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({name:"PBKDF2", hash:"SHA-256", salt, iterations:ITER}, base, {name:"AES-GCM", length:256}, false, ["encrypt", "decrypt"]);
+  }
+  async function seal(obj, k, salt){
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, k, enc.encode(JSON.stringify(obj))));
+    return {v:1, alg:"AES-GCM-256/PBKDF2-SHA256", iter:ITER, salt:b64(salt), iv:b64(iv), ct:b64(ct), exp:Date.now() + MAXAGE};
+  }
+  async function open(env, pass){
+    const k = await derive(pass, unb64(env.salt));
+    const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(env.iv)}, k, unb64(env.ct)); // throws on a wrong passphrase
+    return {k, data:JSON.parse(dec.decode(pt))};
+  }
+  function vault(){ try{ const v = JSON.parse(ls.get(VKEY)); if(v && v.exp && v.exp < Date.now()){ ls.del(VKEY); return null; } return v; }catch(e){ return null; } }
+  let salt = null;
+  const api = {
+    /* "session" | "locked" (encrypted data waiting for the passphrase) | "remember" (unlocked, saving encrypted) */
+    get mode(){ return key ? "remember" : (vault() ? "locked" : "session"); },
+    get expires(){ const v = vault(); return v ? v.exp : null; },
+    loadSession(){ try{ return JSON.parse(ss.get(SKEY)); }catch(e){ return null; } },
+    async save(obj){
+      ss.set(SKEY, JSON.stringify(obj));
+      if(key){ const env = await seal(obj, key, salt); if(!ls.set(VKEY, JSON.stringify(env))) throw new Error("storage full"); }
+    },
+    async remember(pass, obj){
+      if(!pass || pass.length < 12) throw new Error("passphrase too short");
+      salt = crypto.getRandomValues(new Uint8Array(16)); key = await derive(pass, salt);
+      await api.save(obj);
+    },
+    async unlock(pass){
+      const v = vault(); if(!v) return null;
+      const r = await open(v, pass); key = r.k; salt = unb64(v.salt);
+      ss.set(SKEY, JSON.stringify(r.data)); return r.data;
+    },
+    forget(){ key = null; salt = null; ls.del(VKEY); },
+    lock(){ key = null; salt = null; },
+    purge(keep){
+      key = null; salt = null;
+      for(const st of [localStorage, sessionStorage]){ try{ Object.keys(st).filter(k => k.startsWith(prefix) && !(keep || []).includes(k)).forEach(k => st.removeItem(k)); }catch(e){} }
+    },
+    /* encrypted envelope helpers for files (exports and protected reports) */
+    async sealFile(obj, pass){ const s = crypto.getRandomValues(new Uint8Array(16)); const env = await seal(obj, await derive(pass, s), s); delete env.exp; env.protected = true; return env; },
+    async openFile(env, pass){ return (await open(env, pass)).data; },
+    isEnvelope: o => !!(o && o.v === 1 && o.ct && o.iv && o.salt)
+  };
+  return api;
+}
+
+const EMB_PROTECTED=!!(EMB&&EMB.protected&&EMB.ct);
+const SCOPE=EMB_PROTECTED?('p'+EMB.salt.slice(0,12)):(EMB&&EMB.meta?((EMB.meta.tenantId||'')+(EMB.meta.generatedAt||'')):'standalone');
+const KEY='agaf:'+SCOPE;
+const VAULT=makeSecureStore(KEY+':',30);
+let MIGRATED=false;
+(function migrate(){try{Object.keys(localStorage).filter(k=>k.startsWith('agaf:')&&!['agaf:lang','agaf:theme'].includes(k)&&!/:(vault)$/.test(k)).forEach(k=>{if(k===KEY){try{sessionStorage.setItem(KEY+':session',localStorage.getItem(k));}catch(e){}}localStorage.removeItem(k);MIGRATED=true;});}catch(e){}})();
+let EMBDATA=EMB_PROTECTED?null:EMB;
+function save(){VAULT.save(S).catch(()=>toast(T('stFull')));}
+let S=normalize(VAULT.loadSession()||(EMB_PROTECTED?blank():EMBDATA)||sample());
+if(EMB_PROTECTED&&!VAULT.loadSession())S.meta.mode='protected';
 function edited(){if(S.meta.mode==='sample')S.meta.mode='edited sample';save();}
 
 /* ================= Scoring ================= */
@@ -777,8 +864,10 @@ function applyStatic(){
 }
 function renderHeader(){const m=S.meta;$('tenantLbl').textContent=[m.org,m.tenantName].filter(Boolean).join(' · ');
   const b=$('banner');
-  if(/sample/.test(m.mode)){b.hidden=false;$('bannerText').innerHTML=T('sampleBanner');}
-  else if(m.mode==='blank'&&!Object.keys(S.res).length){b.hidden=false;$('bannerText').innerHTML=T('blankBanner');}
+  if(m.mode==='protected'){b.hidden=false;$('bannerText').innerHTML=T('protectedBanner');$('bannerBlank').textContent=T('stUnlock');}
+  else if(VAULT.mode==='locked'){b.hidden=false;$('bannerText').innerHTML=T('lockedBanner');$('bannerBlank').textContent=T('stUnlock');}
+  else if(/sample/.test(m.mode)){b.hidden=false;$('bannerText').innerHTML=T('sampleBanner');$('bannerBlank').textContent=T('startBlank');}
+  else if(m.mode==='blank'&&!Object.keys(S.res).length){b.hidden=false;$('bannerText').innerHTML=T('blankBanner');$('bannerBlank').textContent=T('startBlank');}
   else b.hidden=true;
   $('footer').textContent='AGAF '+VERSION+(m.generatedAt?' · '+T('collected',{x:new Date(m.generatedAt).toLocaleString(loc())}):'')+(m.tool?' · '+m.tool:'');}
 
@@ -916,8 +1005,8 @@ function brief(mid){const o=overall(),R=S.roadmap,today=iso(new Date());const ms
 
 /* ================= Steering deck (PowerPoint) ================= */
 function loadLib(){return new Promise((res,rej)=>{if(window.PptxGenJS)return res();
-  const urls=['https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'];
-  const next=i=>{if(i>=urls.length)return rej(new Error('lib'));const s=document.createElement('script');s.src=urls[i];s.onload=()=>window.PptxGenJS?res():next(i+1);s.onerror=()=>next(i+1);document.head.appendChild(s);};next(0);});}
+  const urls=['vendor/pptxgen.bundle.js'];/* pptxgenjs 3.12.0, shipped with the report; the browser refuses it if one byte differs */
+  const next=i=>{if(i>=urls.length)return rej(new Error('lib'));const s=document.createElement('script');s.src=urls[i];if(location.protocol!=='file:'){s.integrity='sha384-Cck14aA9cifjYolcnjebXRfWGkz5ltHMBiG4px/j8GS+xQcb7OhNQWZYyWjQ+UwQ';s.crossOrigin='anonymous';}/* SRI needs CORS, which local files cannot provide */s.onload=()=>window.PptxGenJS?res():next(i+1);s.onerror=()=>next(i+1);document.head.appendChild(s);};next(0);});}
 async function deck(){
   toast(T('deckBuilding'));
   try{await loadLib();}catch(e){toast(T('deckFail'));return;}
@@ -1018,7 +1107,10 @@ function renderLic(){const m=S.meta;
        '<td><span class="id">'+need.map(c=>c.id).concat(xs.map(x=>x.id)).join(', ')+'</span></td><td>'+(op.length?op.map(x=>'<button type="button" class="btn link" data-open="'+x.c.id+'">'+x.c.id+'</button>').join(' '):'–')+'</td></tr>';}).join('')+'</tbody>';}
 function renderGaps(){$('gapList').innerHTML=GAPS.map(g=>{const so=SRC(g.s);return '<div class="gapitem" style="--c:'+so.c+'"><b>'+g.s+' '+esc(sn(so))+' · '+pn(g.p)+'</b>'+(inScope(g.s)?'':' <span class="tag">'+T('outScope')+'</span>')+'<p><b>'+T('cRisk')+COL().trimEnd()+'</b> '+esc(g[LANG][0])+'</p><p><b>→</b> '+esc(g[LANG][1])+'</p></div>';}).join('');
   $('xList').innerHTML=XCUT.map(x=>'<div class="xitem"><input type="checkbox" id="x-'+x.id+'" data-x="'+x.id+'" '+(S.x[x.id]?'checked':'')+'><label for="x-'+x.id+'"><b style="font-family:var(--mono);font-size:12px">'+x.id+'</b> '+esc(x[LANG])+'<small>'+T('reqLevel',{l:x.lvl})+(S.auto[x.id]?' · '+T('autoTag')+COL()+esc(S.auto[x.id].detail):'')+'</small></label></div>').join('');}
-function renderData(){$('orgIn').value=S.meta.org||'';const m=S.meta;$('metaTxt').textContent=(m.tenantName?T('metaTenant',{x:m.tenantName+(m.tenantId?' ('+m.tenantId+')':'')}):'')+(m.generatedAt?T('metaCollected',{x:new Date(m.generatedAt).toLocaleString(loc())}):'')+T('metaMode',{x:m.mode});}
+function renderStore(){const md=VAULT.mode;$('stState').innerHTML='<span class="storestate">'+(md==='remember'?T('stRemem',{d:new Date(VAULT.expires).toLocaleDateString(loc())}):md==='locked'?T('stLocked'):T('stSession'))+'</span>';
+  $('stRemember').hidden=md!=='session';$('stUnlock').hidden=md!=='locked';$('stForget').hidden=md==='session';
+  const demo=!EMB&&/github\.io$/.test(location.hostname);$('stDemo').hidden=!demo;if(demo)$('stDemo').textContent=T('stDemo');}
+function renderData(){renderStore();$('orgIn').value=S.meta.org||'';const m=S.meta;$('metaTxt').textContent=(m.tenantName?T('metaTenant',{x:m.tenantName+(m.tenantId?' ('+m.tenantId+')':'')}):'')+(m.generatedAt?T('metaCollected',{x:new Date(m.generatedAt).toLocaleString(loc())}):'')+T('metaMode',{x:m.mode});}
 const VIEWS=['overview','controls','roadmap','licences','gaps','data','about'];
 function current(){const h=(location.hash||'').replace('#','');return VIEWS.includes(h)?h:'overview';}
 function route(){const v=current();VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
@@ -1068,10 +1160,26 @@ function modal(title,note,text,importMode){$('mTitle').textContent=title;$('mNot
 $('mClose').onclick=()=>$('modal').classList.remove('on');$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on');});
 async function copy(text,label){try{await navigator.clipboard.writeText(text);toast(T('copied',{x:label}));}catch(e){modal(label,T('copyBlocked'),text,false);}}
 function download(name,text,type){try{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast(T('dlStarted'));}catch(e){copy(text,name);}}
-function ingest(txt){try{const v=JSON.parse(txt);if(!v||typeof v!=='object'||!v.res)throw new Error('x');S=normalize(v);save();$('modal').classList.remove('on');go('overview');toast(T('loaded'));return true;}catch(e){return false;}}
-$('mOk').onclick=()=>{if(!ingest($('mText').value))$('mNote').textContent=T('notAgaf');};
+/* passphrase dialog: resolves with the passphrase, or null if cancelled. check(pass) may throw to show an error. */
+function askPass(title,note,confirm,check){return new Promise(res=>{const m=$('pmodal');$('pTitle').textContent=title;$('pNote').textContent=note;$('pL1').textContent=T('pPass');$('pL2').textContent=T('pConfirm');
+  $('pIn1').value='';$('pIn2').value='';$('pErr').textContent='';$('pL2').hidden=$('pIn2').hidden=!confirm;$('pIn1').autocomplete=confirm?'new-password':'current-password';$('pOk').textContent=T('pOk');$('pCancel').textContent=T('pCancel');
+  m.classList.add('on');setTimeout(()=>$('pIn1').focus(),30);
+  const done=v=>{m.classList.remove('on');$('pForm').onsubmit=null;$('pCancel').onclick=null;$('pIn1').value='';$('pIn2').value='';res(v);};
+  $('pCancel').onclick=()=>done(null);
+  $('pForm').onsubmit=async e=>{e.preventDefault();const p1=$('pIn1').value;
+    if(confirm&&p1.length<12){$('pErr').textContent=T('pShort');return;}if(confirm&&p1!==$('pIn2').value){$('pErr').textContent=T('pMismatch');return;}
+    $('pOk').disabled=true;try{if(check)await check(p1);done(p1);}catch(err){$('pErr').textContent=T('pWrong');}finally{$('pOk').disabled=false;}};});}
+async function unlockReport(){let data=null;await askPass(T('pReportTitle'),T('pReportNote'),false,async p=>{data=await VAULT.openFile(EMB,p);});
+  if(data){EMBDATA=data;S=normalize(data);save();rerender();}}
+async function unlockVault(){let data=null;await askPass(T('pUnlockTitle'),T('pUnlockNote'),false,async p=>{data=await VAULT.unlock(p);});
+  if(data){S=normalize(data);rerender();toast(T('loaded'));}}
+function ingestObj(v){if(!v||typeof v!=='object'||!v.res)return false;S=normalize(v);save();$('modal').classList.remove('on');go('overview');toast(T('loaded'));return true;}
+async function ingest(txt){let v;try{v=JSON.parse(txt);}catch(e){return false;}
+  if(VAULT.isEnvelope(v)){let d=null;await askPass(T('pFileTitle'),T('pFileNote'),false,async p=>{d=await VAULT.openFile(v,p);});return d?ingestObj(d):true;}
+  return ingestObj(v);}
+$('mOk').onclick=async()=>{if(!(await ingest($('mText').value)))$('mNote').textContent=T('notAgaf');};
 $('pasteBtn').onclick=()=>modal(T('pasteTitle'),T('pasteNote'),'',true);
-$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{if(!ingest(t))toast(T('notAgaf'));});});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(async t=>{if(!(await ingest(t)))toast(T('notAgaf'));});e.target.value='';});
 const fname=ext=>'agaf-'+((S.meta.org||S.meta.tenantName||'assessment').replace(/[^a-z0-9]+/gi,'-').toLowerCase())+'-'+iso(new Date())+'.'+ext;
 function csv(){const rows=[[T('cPrio'),'Control','Pillar','Level','Risk','User impact','Effort','Automated','Preview','Source','Result','Owner','Licences','Missing licences','Control text','Evidence','Notes']];
   const rank=Object.fromEntries(prioritized().map(x=>[x.c.id,x.rank]));
@@ -1080,8 +1188,17 @@ function csv(){const rows=[[T('cPrio'),'Control','Pillar','Level','Risk','User i
 $('dlJson').onclick=()=>download(fname('json'),JSON.stringify(S,null,1),'application/json');$('cpJson').onclick=()=>copy(JSON.stringify(S,null,1),'JSON');
 $('dlCsv').onclick=()=>download(fname('csv'),csv(),'text/csv');$('cpCsv').onclick=()=>copy(csv(),'CSV');
 function setBlank(){S=blank();save();go('overview');toast(T('blankReady'));}
-$('blankBtn').onclick=setBlank;$('bannerBlank').onclick=setBlank;$('sampleBtn').onclick=()=>{S=sample();save();go('overview');toast(T('sampleLoaded'));};
+$('blankBtn').onclick=setBlank;
+$('bannerBlank').onclick=()=>{if(S.meta.mode==='protected')unlockReport();else if(VAULT.mode==='locked')unlockVault();else setBlank();};
+$('stRemember').onclick=async()=>{const p=await askPass(T('pRemTitle'),T('pRemNote'),true,async p=>{await VAULT.remember(p,S);});if(p){toast(T('stSaved'));renderStore();}};
+$('stUnlock').onclick=unlockVault;
+$('stForget').onclick=()=>{VAULT.forget();toast(T('stForgot'));renderHeader();renderStore();};
+$('stPurge').onclick=()=>{try{Object.keys(localStorage).concat(Object.keys(sessionStorage)).forEach(k=>{if(k.startsWith('agaf:')&&k!=='agaf:lang'&&k!=='agaf:theme'){localStorage.removeItem(k);sessionStorage.removeItem(k);}});}catch(e){}
+  VAULT.lock();S=normalize(EMB_PROTECTED?blank():(EMBDATA||sample()));if(EMB_PROTECTED&&!EMBDATA)S.meta.mode='protected';toast(T('stPurged'));go('overview');};
+$('dlEnc').onclick=async()=>{let env=null;await askPass(T('pExpTitle'),T('pExpNote'),true,async p=>{env=await VAULT.sealFile(S,p);});if(env)download(fname('enc.json'),JSON.stringify(env),'application/json');};$('sampleBtn').onclick=()=>{S=sample();save();go('overview');toast(T('sampleLoaded'));};
 applyStatic();route();
+if(MIGRATED)setTimeout(()=>toast(T('stMigrated')),400);
+if(S.meta.mode==='protected')unlockReport();else if(VAULT.mode==='locked'&&!VAULT.loadSession())unlockVault();
 </script>
 </body>
 </html>
